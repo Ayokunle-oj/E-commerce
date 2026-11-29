@@ -7,8 +7,10 @@
   right: 0;
   bottom: 0;
   z-index: var(--z-nav);
+  /* Extra bottom space keeps the buttons clear of the browser's bottom toolbar
+     and the home-indicator gesture area, so taps reach the buttons */
   padding: var(--space-1) var(--space-3)
-    calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--surface); /* fallback for older browsers */
   background: color-mix(in srgb, var(--surface) 78%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
@@ -36,7 +38,7 @@
 .bottom-nav__track {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: 48px;
+  height: 56px;
 }
 
 .bottom-nav__item {
@@ -48,6 +50,7 @@
   min-width: 0;
   color: var(--text-muted);
   text-decoration: none;
+  touch-action: manipulation; /* no double-tap delay on iOS */
   transition: color var(--duration-fast) var(--ease-out);
 }
 .bottom-nav__item--active {

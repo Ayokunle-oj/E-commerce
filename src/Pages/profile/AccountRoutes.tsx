@@ -12,6 +12,7 @@ const COMING_SOON = [
   { path: "orders", title: "Orders" },
   { path: "delivery", title: "Delivery" },
   { path: "coupons", title: "Coupons" },
+  { path: "planner", title: "Smart Planner" },
   { path: "reviews", title: "Reviews" },
   { path: "settings", title: "Settings" },
   { path: "help", title: "Help Center" },
