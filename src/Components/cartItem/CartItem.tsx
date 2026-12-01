@@ -23,9 +23,9 @@ interface CartItemProps {
   item: CartLine;
   playHint?: boolean;
   onHintDone?: () => void;
-  onQuantityChange: (id: string, quantity: number) => void;
-  onRemove: (id: string) => void;
-  onWishlist: (id: string) => void;
+  onQuantityChange: (lineId: string, quantity: number) => void;
+  onRemove: (lineId: string) => void;
+  onWishlist: (lineId: string) => void;
 }
 
 function CartItem({
@@ -129,8 +129,8 @@ function CartItem({
       const goingLeft = current < 0;
       moveTo(goingLeft ? -width : width);
       commitTimer.current = window.setTimeout(() => {
-        if (goingLeft) onRemove(item.id);
-        else onWishlist(item.id);
+        if (goingLeft) onRemove(item.lineId);
+        else onWishlist(item.lineId);
       }, COMMIT_DELAY);
     } else {
       setArmed(false);
@@ -211,7 +211,7 @@ function CartItem({
               type="button"
               className="cart-item__remove"
               aria-label={`Remove ${item.name} from cart`}
-              onClick={() => onRemove(item.id)}
+              onClick={() => onRemove(item.lineId)}
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -234,7 +234,7 @@ function CartItem({
           <button
             type="button"
             className="cart-item__wishlist"
-            onClick={() => onWishlist(item.id)}
+            onClick={() => onWishlist(item.lineId)}
           >
             <Heart size={14} aria-hidden="true" />
             Move to wishlist
@@ -260,7 +260,7 @@ function CartItem({
                 className="cart-item__step"
                 aria-label="Decrease quantity"
                 disabled={item.quantity <= 1}
-                onClick={() => onQuantityChange(item.id, item.quantity - 1)}
+                onClick={() => onQuantityChange(item.lineId, item.quantity - 1)}
               >
                 <Minus size={16} aria-hidden="true" />
               </button>
@@ -272,7 +272,7 @@ function CartItem({
                 className="cart-item__step"
                 aria-label="Increase quantity"
                 disabled={item.quantity >= item.stock}
-                onClick={() => onQuantityChange(item.id, item.quantity + 1)}
+                onClick={() => onQuantityChange(item.lineId, item.quantity + 1)}
               >
                 <Plus size={16} aria-hidden="true" />
               </button>

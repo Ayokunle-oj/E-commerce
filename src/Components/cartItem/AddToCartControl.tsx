@@ -16,7 +16,7 @@ interface AddToCartControlProps {
 function AddToCartControl({ product }: AddToCartControlProps) {
   const { items, addToCart, setQuantity, deleteItem } = useCart();
   const { requireAuth } = useAuth();
-  const quantity = items.find((i) => i.id === product.id)?.quantity ?? 0;
+  const quantity = items.find((i) => i.lineId === product.id)?.quantity ?? 0;
   const { id, name, stock } = product;
 
   const addRef = useRef<HTMLButtonElement>(null);

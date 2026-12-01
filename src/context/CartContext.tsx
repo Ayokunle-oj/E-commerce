@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { CartLine } from "../types/cart";
+import type { CartLine, CartVariantInfo } from "../types/cart";
 import type { Product } from "../types/product";
 
 export interface LastAction {
@@ -15,11 +15,16 @@ export interface CartContextValue {
   last: LastAction | null;
   itemCount: number; // number of distinct cart entries, used for the nav badges
   subtotal: number; // items only, before delivery and promo
-  addToCart: (product: Product) => void;
-  setQuantity: (id: string, quantity: number) => void;
-  removeItem: (id: string) => void; // from the cart page: leaves an undo toast
-  deleteItem: (id: string) => void; // from product cards: removes quietly, no undo toast
-  moveToWishlist: (id: string) => void;
+  // Pass `variant` for a product with options. Without it the product is added as it is.
+  addToCart: (
+    product: Product,
+    options?: { variant?: CartVariantInfo; quantity?: number },
+  ) => void;
+  // For these four the id is the cart line's lineId (the product id, or "<product>::<variant>")
+  setQuantity: (lineId: string, quantity: number) => void;
+  removeItem: (lineId: string) => void; // from the cart page: leaves an undo toast
+  deleteItem: (lineId: string) => void; // from product cards: removes quietly, no undo toast
+  moveToWishlist: (lineId: string) => void;
   removeFromWishlist: (id: string) => void;
   toggleWishlist: (product: Product) => void; // heart on the product page
   moveToCart: (id: string) => void;

@@ -21,7 +21,9 @@
 // ═════════════════════════════════════════════════════════════════════════════
 import { products } from "../Components/products/products";
 import type { Product } from "../types/product";
-import type { CartLine } from "../types/cart";
+import { makeCartLine, type CartLine } from "../types/cart";
+import { getVariationConfig } from "../data/productVariations";
+import { toCartVariant } from "../data/variantUtils";
 import type { AuthUser, SignInValues, SignUpValues } from "../auth/authContext";
 import type {
   Address,
@@ -89,7 +91,7 @@ interface StoredAccount extends AuthUser {
   passwordHash: string;
 }
 interface StoredCart {
-  lines: { productId: string; quantity: number; addedBy: string }[];
+  lines: { productId: string; variantId?: string; quantity: number; addedBy: string }[];
   wishlist: string[]; // product ids
 }
 interface Db {
@@ -381,8 +383,18 @@ export const demoServer = {
     const items = (stored?.lines ?? []).flatMap((line) => {
       const product = byId.get(line.productId);
       if (!product) return [];
-      const quantity = Math.max(1, Math.min(line.quantity, product.stock));
-      return [{ ...product, quantity, addedBy: line.addedBy }];
+      if (!line.variantId) {
+        return product.stock > 0
+          ? [makeCartLine(product, line.quantity, line.addedBy)]
+          : [];
+      }
+      // A variant line is rebuilt from the variant data. A variant that no longer exists is dropped.
+      const config = getVariationConfig(product.id);
+      const variant = config?.variants.find((v) => v.id === line.variantId);
+      if (!config || !variant || variant.stock <= 0) return [];
+      return [
+        makeCartLine(product, line.quantity, line.addedBy, toCartVariant(config.variations, variant)),
+      ];
     });
     const wishlist = (stored?.wishlist ?? []).flatMap((id) => {
       const product = byId.get(id);
@@ -403,6 +415,7 @@ export const demoServer = {
           [userId]: {
             lines: cart.items.map((i) => ({
               productId: i.id,
+              variantId: i.variantId,
               quantity: i.quantity,
               addedBy: i.addedBy,
             })),

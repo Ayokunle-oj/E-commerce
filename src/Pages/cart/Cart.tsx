@@ -100,7 +100,7 @@ function Cart() {
           <ul className="cart-page__list">
             {items.map((item, index) => (
               <CartItem
-                key={item.id}
+                key={item.lineId}
                 item={item}
                 playHint={hintPending && index === 0}
                 onHintDone={finishHint}

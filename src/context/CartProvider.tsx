@@ -5,9 +5,10 @@ import {
   useReducer,
   type ReactNode,
 } from "react";
-import type { CartLine } from "../types/cart";
+import { makeCartLine, makeLineId, type CartLine, type CartVariantInfo } from "../types/cart";
 import type { Product } from "../types/product";
 import { useAuth } from "../auth/authContext";
+import { products } from "../Components/products/products";
 import { demoServer } from "../demo/demoServer";
 import {
   CartContext,
@@ -24,11 +25,11 @@ interface State {
 }
 
 type Action =
-  | { type: "add"; product: Product }
-  | { type: "setQty"; id: string; quantity: number }
-  | { type: "remove"; id: string }
-  | { type: "delete"; id: string }
-  | { type: "wishlist"; id: string }
+  | { type: "add"; product: Product; variant?: CartVariantInfo; quantity: number }
+  | { type: "setQty"; lineId: string; quantity: number }
+  | { type: "remove"; lineId: string }
+  | { type: "delete"; lineId: string }
+  | { type: "wishlist"; lineId: string }
   | { type: "unwishlist"; id: string }
   | { type: "toggleWishlist"; product: Product }
   | { type: "moveToCart"; id: string }
@@ -38,16 +39,18 @@ type Action =
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "add": {
-      const { product } = action;
-      if (product.stock <= 0) return state;
-      const existing = state.items.find((i) => i.id === product.id);
+      const { product, variant, quantity } = action;
+      const lineId = makeLineId(product.id, variant?.id);
+      const stock = variant ? variant.stock : product.stock;
+      if (stock <= 0) return state;
+      const existing = state.items.find((i) => i.lineId === lineId);
       if (existing) {
         return {
           ...state,
           last: null,
           items: state.items.map((i) =>
-            i.id === product.id
-              ? { ...i, quantity: Math.min(i.stock, i.quantity + 1) }
+            i.lineId === lineId
+              ? { ...i, quantity: Math.min(i.stock, i.quantity + quantity) }
               : i,
           ),
         };
@@ -57,7 +60,7 @@ function reducer(state: State, action: Action): State {
         last: null,
         items: [
           ...state.items,
-          { ...product, quantity: 1, addedBy: state.ownerId },
+          makeCartLine(product, quantity, state.ownerId, variant),
         ],
       };
     }
@@ -67,7 +70,7 @@ function reducer(state: State, action: Action): State {
         ...state,
         last: null,
         items: state.items.map((i) =>
-          i.id === action.id
+          i.lineId === action.lineId
             ? {
                 ...i,
                 quantity: Math.max(1, Math.min(i.stock, action.quantity)),
@@ -77,13 +80,13 @@ function reducer(state: State, action: Action): State {
       };
 
     case "remove": {
-      const index = state.items.findIndex((i) => i.id === action.id);
+      const index = state.items.findIndex((i) => i.lineId === action.lineId);
       if (index === -1) return state;
       const seq = state.seq + 1;
       return {
         ...state,
         seq,
-        items: state.items.filter((i) => i.id !== action.id),
+        items: state.items.filter((i) => i.lineId !== action.lineId),
         last: { key: seq, kind: "removed", item: state.items[index], index },
       };
     }
@@ -92,19 +95,21 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         last: null,
-        items: state.items.filter((i) => i.id !== action.id),
+        items: state.items.filter((i) => i.lineId !== action.lineId),
       };
 
     case "wishlist": {
-      const index = state.items.findIndex((i) => i.id === action.id);
+      const index = state.items.findIndex((i) => i.lineId === action.lineId);
       if (index === -1) return state;
       const item = state.items[index];
+      // The wishlist keeps the plain product, not the variant that was in the cart
+      const saved = products.find((p) => p.id === item.id) ?? item;
       const seq = state.seq + 1;
       return {
         ...state,
         seq,
-        items: state.items.filter((i) => i.id !== action.id),
-        wishlist: [item, ...state.wishlist.filter((w) => w.id !== item.id)],
+        items: state.items.filter((i) => i.lineId !== action.lineId),
+        wishlist: [saved, ...state.wishlist.filter((w) => w.id !== item.id)],
         last: { key: seq, kind: "wishlisted", item, index },
       };
     }
@@ -129,14 +134,15 @@ function reducer(state: State, action: Action): State {
     case "moveToCart": {
       const product = state.wishlist.find((w) => w.id === action.id);
       if (!product || product.stock <= 0) return state;
-      const existing = state.items.find((i) => i.id === product.id);
+      const lineId = makeLineId(product.id);
+      const existing = state.items.find((i) => i.lineId === lineId);
       const items = existing
         ? state.items.map((i) =>
-            i.id === product.id
+            i.lineId === lineId
               ? { ...i, quantity: Math.min(i.stock, i.quantity + 1) }
               : i,
           )
-        : [...state.items, { ...product, quantity: 1, addedBy: state.ownerId }];
+        : [...state.items, makeCartLine(product, 1, state.ownerId)];
       return {
         ...state,
         items,
@@ -149,7 +155,7 @@ function reducer(state: State, action: Action): State {
       const { last } = state;
       if (!last) return state;
       // The product is already back in the cart: drop the undo, never add a second line
-      if (state.items.some((i) => i.id === last.item.id)) {
+      if (state.items.some((i) => i.lineId === last.item.lineId)) {
         return { ...state, last: null };
       }
       const items = [...state.items];
@@ -220,24 +226,33 @@ function CartStateProvider({
   );
 
   const addToCart = useCallback(
-    (product: Product) => send({ type: "add", product }),
+    (
+      product: Product,
+      options?: { variant?: CartVariantInfo; quantity?: number },
+    ) =>
+      send({
+        type: "add",
+        product,
+        variant: options?.variant,
+        quantity: Math.max(1, Math.floor(options?.quantity ?? 1) || 1),
+      }),
     [send],
   );
   const setQuantity = useCallback(
-    (id: string, quantity: number) =>
-      send({ type: "setQty", id, quantity }),
+    (lineId: string, quantity: number) =>
+      send({ type: "setQty", lineId, quantity }),
     [send],
   );
   const removeItem = useCallback(
-    (id: string) => send({ type: "remove", id }),
+    (lineId: string) => send({ type: "remove", lineId }),
     [send],
   );
   const deleteItem = useCallback(
-    (id: string) => send({ type: "delete", id }),
+    (lineId: string) => send({ type: "delete", lineId }),
     [send],
   );
   const moveToWishlist = useCallback(
-    (id: string) => send({ type: "wishlist", id }),
+    (lineId: string) => send({ type: "wishlist", lineId }),
     [send],
   );
   const removeFromWishlist = useCallback(

@@ -28,4 +28,6 @@ export interface Product {
   hasVariants?: boolean; // true when the buyer must choose options (size, colour...) before buying
   verified?: boolean; // true ONLY after Fimba Go has checked the product
   quality?: number; // 0 to 100, Fimba Go's own inspection score. Leave out if not inspected
+  tags?: string[]; // extra search words, e.g. "school bag" for a backpack. Used by search only
+  addedOn?: string; // "YYYY-MM-DD" listing date. Used by search for "newest"
 }

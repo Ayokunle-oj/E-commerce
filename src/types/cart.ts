@@ -36,3 +36,35 @@ export interface Cart {
 
 export const makeLineId = (productId: string, variantId?: string) =>
   variantId ? `${productId}::${variantId}` : productId;
+
+/**
+ * Builds one cart line. With a variant, the line takes the VARIANT's price, stock, picture and
+ * sku, so the cart and its totals never need to know about variants. The quantity is kept
+ * between 1 and the stock.
+ */
+export function makeCartLine(
+  product: Product,
+  quantity: number,
+  addedBy: string,
+  variant?: CartVariantInfo,
+): CartLine {
+  const stock = variant ? variant.stock : product.stock;
+  const safeQuantity = Math.max(1, Math.min(Math.floor(quantity) || 1, stock));
+  if (!variant) {
+    return { ...product, lineId: makeLineId(product.id), quantity: safeQuantity, addedBy };
+  }
+  return {
+    ...product,
+    lineId: makeLineId(product.id, variant.id),
+    variantId: variant.id,
+    variantOptions: variant.options,
+    sku: variant.sku ?? product.sku,
+    price: variant.price,
+    oldPrice: variant.oldPrice,
+    priceMax: undefined,
+    stock: variant.stock,
+    image: variant.image ?? product.image,
+    quantity: safeQuantity,
+    addedBy,
+  };
+}
