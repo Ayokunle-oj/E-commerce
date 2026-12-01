@@ -45,3 +45,7 @@ export function validateReview(draft: ReviewDraft): ReviewFieldErrors {
 export function hasErrors(errors: ReviewFieldErrors): boolean {
   return Object.values(errors).some(Boolean);
 }
+
+export function cleanReviewText(draft: Pick<ReviewDraft, "title" | "body">) {
+  return { title: draft.title.trim(), body: draft.body.trim() };
+}

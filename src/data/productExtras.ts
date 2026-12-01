@@ -17,12 +17,42 @@ export interface Inspection {
   note?: string;
 }
 
+export interface SpecRow {
+  label: string;
+  value: string;
+}
+
+export interface SpecGroup {
+  title?: string;
+  rows: SpecRow[];
+}
+
+export interface DeliveryDetails {
+  minDays: number;
+  maxDays: number;
+  notes?: string[];
+}
+
+export interface ReturnsPolicy {
+  summary: string;
+  conditions?: string[];
+}
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
 export interface ProductExtras {
   images?: string[];
   longDescription?: string;
-  details?: { label: string; value: string }[];
-  delivery?: { minDays: number; maxDays: number };
+  details?: SpecRow[];
+  features?: string[];
+  specifications?: SpecGroup[];
+  delivery?: DeliveryDetails;
   inspection?: Inspection;
+  returns?: ReturnsPolicy;
+  faqs?: Faq[];
 }
 
 const photos = (id: string) => [

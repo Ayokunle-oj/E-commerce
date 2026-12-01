@@ -1,14 +1,14 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { Product } from "../../../types/product";
 import { useCart } from "../../../context/useCart";
 import { getExtras } from "../../../data/productExtras";
+import { getVariationConfig } from "../../../data/productVariations";
 import { galleryImages } from "../../../data/variantUtils";
 import { getRelatedGroups } from "../../../data/related";
 import { useReviewSummary } from "../../../services/useReviewSummary";
 import { useVariantSelection } from "./useVariantSelection";
 import { usePurchaseActions } from "./usePurchaseActions";
-import { useInView } from "./useInView";
 import { variationGroupId } from "./variationIds";
 import { scrollToSection } from "./scrollToSection";
 import ProductTopBar from "./ProductTopBar";
@@ -49,7 +49,11 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
   const summary = useReviewSummary(product.id);
 
   // What the buyer has picked, and everything that follows from it
-  const selection = useVariantSelection(product, extras.variation, initialVariantId);
+  const selection = useVariantSelection(
+    product,
+    getVariationConfig(product.id), // read straight from the variation data
+    initialVariantId,
+  );
   const { purchase, config } = selection;
 
   // Gallery: choosing a colour (or any option with a picture) brings that picture up.
@@ -81,10 +85,6 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
 
   const actions = usePurchaseActions(product, config, purchase, canBuy, focusGroup);
 
-  // The sticky phone bar only shows while the buttons in the page are out of view
-  const actionsRef = useRef<HTMLDivElement>(null);
-  const actionsInView = useInView(actionsRef);
-
   const related = useMemo(
     () => getRelatedGroups(product, new Set(items.map((i) => i.id))),
     [product, items],
@@ -114,7 +114,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
     ...(longText ? [{ id: "description", label: "Description" }] : []),
     ...(specGroups.length > 0 ? [{ id: "specifications", label: "Specifications" }] : []),
     ...(hasDetails ? [{ id: "details", label: "Details" }] : []),
-    ...(showInspection ? [{ id: "inspection", label: "Quality check" }] : []),
+    ...(showInspection ? [{ id: "inspection", label: "Inspection details" }] : []),
     ...(extras.delivery ? [{ id: "delivery", label: "Delivery" }] : []),
     ...(extras.returns ? [{ id: "returns", label: "Returns" }] : []),
     { id: "reviews", label: `Reviews (${summary.total})` },
@@ -190,7 +190,6 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
             purchase={purchase}
             actions={actions}
             canBuy={canBuy}
-            actionsRef={actionsRef}
           />
 
           <DeliveryInfo delivery={extras.delivery} />
@@ -225,7 +224,6 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
         purchase={purchase}
         actions={actions}
         canBuy={canBuy}
-        hidden={actionsInView}
       />
     </div>
   );

@@ -1,51 +1,38 @@
-import { demoOrders } from "../data/demoOrders";
+// The ONLY place the product page talks to for reviews.
+//
+// This file holds an in-memory DEMO implementation: reviews are generated from sample data,
+// and anything submitted lives in this browser tab until it is refreshed. Nothing is sent
+// to a server.
+//
+// TO CONNECT THE BACKEND: keep the `ReviewService` interface, write a version whose methods
+// call your API (the server must re-check eligibility, duplicates and the rules in
+// reviewValidation.ts), and export it as `reviewService` below. No screen changes.
 import { products } from "../Components/products/products";
+import { getVariationConfig } from "../data/productVariations";
+import { DEMO_PURCHASES } from "../data/demoOrders";
+import { generateReviews } from "../data/demoReviews";
+import { variantOptions } from "../data/variantUtils";
 import type {
   EligiblePurchase,
   Review,
   ReviewEligibility,
-  ReviewFieldErrors,
   ReviewFilter,
+  ReviewInput,
+  ReviewPage,
+  ReviewQuery,
   ReviewSummary,
   StarRating,
 } from "../types/review";
-import { REVIEW_RULES, validateReview } from "./reviewValidation";
-
-interface ListReviewsOptions {
-  productId: string;
-  filter: ReviewFilter;
-  page: number;
-  pageSize: number;
-  userId: string;
-}
-
-interface SubmitReviewInput {
-  productId: string;
-  userId: string;
-  authorName: string;
-  authorAvatar?: string;
-  purchaseId: string;
-  rating: number;
-  title: string;
-  body: string;
-  images: string[];
-}
-
-interface ReviewPage {
-  reviews: Review[];
-  total: number;
-  hasMore: boolean;
-  markedHelpful: string[];
-}
-
-interface HelpfulResult {
-  helpful: number;
-  marked: boolean;
-}
+import {
+  cleanReviewText,
+  hasErrors,
+  REVIEW_RULES,
+  validateReview,
+} from "./reviewValidation";
+import type { ReviewFieldErrors } from "../types/review";
 
 export class ReviewError extends Error {
-  fields: ReviewFieldErrors;
-
+  readonly fields: ReviewFieldErrors;
   constructor(message: string, fields: ReviewFieldErrors = {}) {
     super(message);
     this.name = "ReviewError";
@@ -53,59 +40,124 @@ export class ReviewError extends Error {
   }
 }
 
-const reviews: Review[] = [];
-const helpfulMarks = new Set<string>();
-const listeners = new Map<string, Set<() => void>>();
-const summaryCache = new Map<string, ReviewSummary>();
-let nextReviewId = 1;
-
-function markKey(userId: string, reviewId: string): string {
-  return `${userId}:${reviewId}`;
+export interface ReviewService {
+  /** "demo": reviews are samples and stay in this tab. A real service says "live". */
+  readonly mode: "demo" | "live";
+  /** Rating numbers of a product. Cheap and synchronous, so headers can show them at once. */
+  getSummary(productId: string): ReviewSummary;
+  /** Tells the screen to read the summary again after a review is added. */
+  subscribe(productId: string, listener: () => void): () => void;
+  listReviews(query: ReviewQuery): Promise<ReviewPage>;
+  getEligibility(productId: string, userId: string): Promise<ReviewEligibility>;
+  submitReview(input: ReviewInput): Promise<Review>;
+  toggleHelpful(
+    productId: string,
+    reviewId: string,
+    userId: string,
+  ): Promise<{ helpful: number; marked: boolean }>;
 }
 
-function notify(productId: string, summaryChanged = false) {
-  if (summaryChanged) summaryCache.delete(productId);
-  listeners.get(productId)?.forEach((listener) => listener());
-}
+// ───────────────────────── demo implementation ─────────────────────────
 
-function purchaseView(purchase: (typeof demoOrders)[number]): EligiblePurchase {
-  return {
-    purchaseId: purchase.purchaseId,
-    orderId: purchase.orderId,
-    ...(purchase.variantLabel ? { variantLabel: purchase.variantLabel } : {}),
+const EMPTY_SUMMARY: ReviewSummary = {
+  average: 0,
+  total: 0,
+  distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  withPhotos: 0,
+};
+
+function summarize(reviews: Review[]): ReviewSummary {
+  if (reviews.length === 0) return EMPTY_SUMMARY;
+  const distribution: Record<StarRating, number> = {
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
   };
-}
-
-function getSummary(productId: string): ReviewSummary {
-  const cached = summaryCache.get(productId);
-  if (cached) return cached;
-
-  const productReviews = reviews.filter((review) => review.productId === productId);
-  const distribution: Record<StarRating, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  let ratingTotal = 0;
-  for (const review of productReviews) {
-    distribution[review.rating] += 1;
-    ratingTotal += review.rating;
+  let sum = 0;
+  let withPhotos = 0;
+  for (const r of reviews) {
+    distribution[r.rating] += 1;
+    sum += r.rating;
+    if (r.images.length > 0) withPhotos += 1;
   }
-  const catalogProduct = products.find((product) => product.id === productId);
-
-  const summary: ReviewSummary = {
-    average:
-      productReviews.length > 0
-        ? ratingTotal / productReviews.length
-        : (catalogProduct?.rating ?? 0),
-    total: productReviews.length || (catalogProduct?.reviewCount ?? 0),
-    withPhotos: productReviews.filter((review) => review.images.length > 0).length,
+  return {
+    average: sum / reviews.length,
+    total: reviews.length,
     distribution,
+    withPhotos,
   };
-  summaryCache.set(productId, summary);
-  return summary;
 }
 
-export const reviewService = {
-  mode: "demo" as const,
+interface Bucket {
+  reviews: Review[]; // newest first
+  summary: ReviewSummary;
+}
 
-  subscribe(productId: string, listener: () => void): () => void {
+const buckets = new Map<string, Bucket>();
+const helpfulBy = new Map<string, Set<string>>(); // review id -> user ids
+const listeners = new Map<string, Set<() => void>>();
+const emit = (productId: string) =>
+  listeners.get(productId)?.forEach((listener) => listener());
+
+// Pretend the network takes a moment, so loading states are exercised
+const wait = (ms = 350) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function bucketFor(productId: string): Bucket {
+  const hit = buckets.get(productId);
+  if (hit) return hit;
+  const product = products.find((p) => p.id === productId);
+  const reviews = product
+    ? generateReviews(product, getVariationConfig(product.id))
+    : [];
+  const bucket: Bucket = { reviews, summary: summarize(reviews) };
+  buckets.set(productId, bucket);
+  return bucket;
+}
+
+function matches(review: Review, filter: ReviewFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "photos") return review.images.length > 0;
+  return review.rating === Number(filter);
+}
+
+function purchaseLabel(
+  productId: string,
+  variantId?: string,
+): string | undefined {
+  if (!variantId) return undefined;
+  const product = products.find((p) => p.id === productId);
+  const config = product ? getVariationConfig(product.id) : undefined;
+  const variant = config?.variants.find((v) => v.id === variantId);
+  return config && variant
+    ? variantOptions(config.variations, variant)
+        .map((o) => `${o.label} ${o.value}`)
+        .join(", ")
+    : undefined;
+}
+
+/** Order lines of this person for this product that arrived and have no review yet. */
+function reviewablePurchases(productId: string, userId: string) {
+  const mine = DEMO_PURCHASES.filter(
+    (p) => p.userId === userId && p.productId === productId,
+  );
+  const delivered = mine.filter((p) => p.status === "delivered");
+  const used = new Set(
+    bucketFor(productId)
+      .reviews.filter((r) => r.authorId === userId && r.purchaseId)
+      .map((r) => r.purchaseId),
+  );
+  return { mine, delivered, open: delivered.filter((p) => !used.has(p.id)) };
+}
+
+const demoReviewService: ReviewService = {
+  mode: "demo",
+
+  getSummary: (productId) => bucketFor(productId).summary,
+
+  subscribe(productId, listener) {
     const productListeners = listeners.get(productId) ?? new Set<() => void>();
     productListeners.add(listener);
     listeners.set(productId, productListeners);
@@ -115,139 +167,102 @@ export const reviewService = {
     };
   },
 
-  getSummary,
-
-  async listReviews({
-    productId,
-    filter,
-    page,
-    pageSize,
-    userId,
-  }: ListReviewsOptions): Promise<ReviewPage> {
-    let matching = reviews
-      .filter((review) => review.productId === productId)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    if (filter === "photos") {
-      matching = matching.filter((review) => review.images.length > 0);
-    } else if (filter !== "all") {
-      const rating = Number(filter);
-      matching = matching.filter((review) => review.rating === rating);
-    }
-
-    const start = Math.max(0, page - 1) * pageSize;
-    const visible = matching.slice(start, start + pageSize);
+  async listReviews({ productId, filter, page, pageSize, userId }) {
+    await wait();
+    const all = bucketFor(productId).reviews.filter((r) => matches(r, filter));
+    const size = Math.max(1, Math.floor(pageSize));
+    const start = (Math.max(1, Math.floor(page)) - 1) * size;
+    const slice = all.slice(start, start + size);
     return {
-      reviews: visible,
-      total: matching.length,
-      hasMore: start + visible.length < matching.length,
-      markedHelpful: visible
-        .filter((review) => helpfulMarks.has(markKey(userId, review.id)))
-        .map((review) => review.id),
+      reviews: slice.map((r) => ({ ...r })),
+      total: all.length,
+      hasMore: start + size < all.length,
+      markedHelpful: userId
+        ? slice.filter((r) => helpfulBy.get(r.id)?.has(userId)).map((r) => r.id)
+        : [],
     };
   },
 
-  async getEligibility(productId: string, userId: string): Promise<ReviewEligibility> {
-    const purchases = demoOrders.filter(
-      (purchase) => purchase.productId === productId && purchase.userId === userId,
-    );
-    if (purchases.length === 0) return { status: "not-purchased" };
-
-    const delivered = purchases.filter((purchase) => purchase.status === "delivered");
+  async getEligibility(productId, userId) {
+    await wait(150);
+    const { mine, delivered, open } = reviewablePurchases(productId, userId);
+    if (mine.length === 0) return { status: "not-purchased" };
     if (delivered.length === 0) return { status: "not-delivered" };
-    if (
-      reviews.some(
-        (review) => review.productId === productId && review.authorId === userId,
-      )
-    ) {
-      return { status: "already-reviewed" };
-    }
-    return { status: "eligible", purchases: delivered.map(purchaseView) };
+    if (open.length === 0) return { status: "already-reviewed" };
+    const purchases: EligiblePurchase[] = open.map((p) => ({
+      purchaseId: p.id,
+      orderId: p.orderId,
+      variantLabel: purchaseLabel(p.productId, p.variantId),
+      deliveredOn: p.deliveredOn ?? "",
+    }));
+    return { status: "eligible", purchases };
   },
 
-  async toggleHelpful(
-    productId: string,
-    reviewId: string,
-    userId: string,
-  ): Promise<HelpfulResult> {
-    const review = reviews.find(
-      (candidate) => candidate.productId === productId && candidate.id === reviewId,
-    );
-    if (!review) throw new ReviewError("This review is no longer available.");
-    if (review.authorId === userId) {
-      throw new ReviewError("You cannot mark your own review as helpful.");
+  async submitReview(input) {
+    await wait(600);
+    const fields = validateReview(input);
+    if (hasErrors(fields)) {
+      throw new ReviewError("Please fix the highlighted fields.", fields);
     }
-
-    const key = markKey(userId, reviewId);
-    const marked = !helpfulMarks.has(key);
-    if (marked) {
-      helpfulMarks.add(key);
-      review.helpful += 1;
-    } else {
-      helpfulMarks.delete(key);
-      review.helpful = Math.max(0, review.helpful - 1);
+    // Only a delivered purchase of THIS product by THIS person that has no review yet
+    const { open } = reviewablePurchases(input.productId, input.userId);
+    const purchase = open.find((p) => p.id === input.purchaseId);
+    if (!purchase) {
+      throw new ReviewError(
+        "You can only review a product you bought and received, once for each purchase.",
+        {
+          form: "This purchase cannot be reviewed (not found, not delivered, or already reviewed).",
+        },
+      );
     }
-    notify(productId);
-    return { helpful: review.helpful, marked };
-  },
-
-  async submitReview(input: SubmitReviewInput): Promise<Review> {
-    const errors = validateReview(input);
-    if (input.images.length > REVIEW_RULES.maxImages) {
-      errors.images = `You can add up to ${REVIEW_RULES.maxImages} photos.`;
-    }
-    if (Object.values(errors).some(Boolean)) {
-      throw new ReviewError("Please check the review details.", errors);
-    }
+    const { title, body } = cleanReviewText(input);
     if (!isStarRating(input.rating)) {
       throw new ReviewError("Choose a rating from 1 to 5 stars.", {
         rating: "Choose a rating from 1 to 5 stars.",
       });
     }
-
-    const purchase = demoOrders.find(
-      (item) =>
-        item.productId === input.productId &&
-        item.userId === input.userId &&
-        item.purchaseId === input.purchaseId &&
-        item.status === "delivered",
-    );
-    if (!purchase) {
-      throw new ReviewError("A delivered purchase is required to review this product.", {
-        form: "A delivered purchase is required to review this product.",
-      });
-    }
-    if (
-      reviews.some(
-        (review) =>
-          review.productId === input.productId &&
-          review.authorId === input.userId,
-      )
-    ) {
-      throw new ReviewError("You have already reviewed this product.", {
-        form: "You have already reviewed this product.",
-      });
-    }
-
     const review: Review = {
-      id: `review-${nextReviewId++}`,
+      id: `rev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
       productId: input.productId,
       authorId: input.userId,
       authorName: input.authorName,
-      ...(input.authorAvatar ? { authorAvatar: input.authorAvatar } : {}),
-      createdAt: new Date().toISOString(),
+      authorAvatar: input.authorAvatar,
       rating: input.rating,
-      title: input.title.trim(),
-      body: input.body.trim(),
-      images: [...input.images],
+      title,
+      body,
+      images: input.images.slice(0, REVIEW_RULES.maxImages),
+      createdAt: new Date().toISOString(),
       verifiedPurchase: true,
-      ...(purchase.variantLabel ? { variantLabel: purchase.variantLabel } : {}),
+      purchaseId: purchase.id,
+      variantLabel: purchaseLabel(purchase.productId, purchase.variantId),
       helpful: 0,
     };
-    reviews.push(review);
-    notify(input.productId, true);
-    return review;
+    const bucket = bucketFor(input.productId);
+    const reviews = [review, ...bucket.reviews];
+    buckets.set(input.productId, { reviews, summary: summarize(reviews) });
+    emit(input.productId);
+    return { ...review };
+  },
+
+  async toggleHelpful(productId, reviewId, userId) {
+    await wait(120);
+    const bucket = bucketFor(productId);
+    const review = bucket.reviews.find((r) => r.id === reviewId);
+    if (!review) throw new ReviewError("That review no longer exists.");
+    if (review.authorId === userId) {
+      throw new ReviewError("You cannot mark your own review as helpful.");
+    }
+    const set = helpfulBy.get(reviewId) ?? new Set<string>();
+    const marked = !set.has(userId);
+    if (marked) set.add(userId);
+    else set.delete(userId);
+    helpfulBy.set(reviewId, set);
+    review.helpful = Math.max(0, review.helpful + (marked ? 1 : -1));
+    return { helpful: review.helpful, marked };
   },
 };
+
+export const reviewService: ReviewService = demoReviewService;
 
 function isStarRating(value: number): value is StarRating {
   return Number.isInteger(value) && value >= 1 && value <= 5;

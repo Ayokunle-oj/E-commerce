@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import type { Product } from "../../../types/product";
 import type { VariationConfig } from "../../../types/variation";
 import { makeLineId } from "../../../types/cart";
@@ -23,14 +22,13 @@ export interface PurchaseActions {
   errorKeys: string[];
   setQuantity: (next: number) => void;
   addToCart: () => void;
-  buyNow: () => void;
 }
 
 const BUSY_MS = 900;
 
 /**
- * Quantity, validation and the add to cart / buy now actions for the product page.
- * The inline buttons and the sticky mobile bar both use it, so they always agree.
+ * Quantity, validation and the add to cart action for the product page.
+ * The inline button (tablet and desktop) and the sticky bar (phones) both use it.
  */
 export function usePurchaseActions(
   product: Product,
@@ -39,15 +37,14 @@ export function usePurchaseActions(
   canBuy: boolean,
   onMissing: (key: string) => void,
 ): PurchaseActions {
-  const navigate = useNavigate();
   const { items, addToCart: addLine } = useCart();
 
   const [rawQuantity, setRawQuantity] = useState(1);
   const [showErrors, setShowErrors] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [busy, setBusy] = useState(false);
-  // Blocks a second click before React has re-rendered. "add": an add was just made. "buy": leaving.
-  const lockRef = useRef<"add" | "buy" | null>(null);
+  // Blocks a second click before React has re-rendered
+  const lockRef = useRef(false);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -88,7 +85,7 @@ export function usePurchaseActions(
       });
       return;
     }
-    lockRef.current = "add";
+    lockRef.current = true;
     setBusy(true);
     addLine(product, { variant: variantInfo, quantity });
     setRawQuantity(1);
@@ -98,24 +95,9 @@ export function usePurchaseActions(
       text: `Added ${quantity} to your cart.`,
     });
     timer.current = window.setTimeout(() => {
-      lockRef.current = null;
+      lockRef.current = false;
       setBusy(false);
     }, BUSY_MS);
-  }
-
-  function buyNow() {
-    // Pressed right after "Add to cart": the item is already in, so just carry on to the cart
-    if (lockRef.current === "add" && canBuy && ready) {
-      lockRef.current = "buy";
-      navigate("/cart");
-      return;
-    }
-    if (!passesChecks()) return;
-    lockRef.current = "buy"; // stays locked: the page is about to change
-    setBusy(true);
-    if (remaining > 0) addLine(product, { variant: variantInfo, quantity });
-    // Checkout is not built yet, so the cart is where the purchase continues
-    navigate("/cart");
   }
 
   return {
@@ -130,6 +112,5 @@ export function usePurchaseActions(
     setQuantity: (next) =>
       setRawQuantity(Math.min(maxQuantity, Math.max(1, Math.floor(next) || 1))),
     addToCart,
-    buyNow,
   };
 }

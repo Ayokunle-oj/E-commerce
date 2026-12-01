@@ -1,4 +1,3 @@
-import type { RefObject } from "react";
 import { Link } from "react-router-dom";
 import type { PurchaseState } from "../../../data/variantUtils";
 import StockStatus from "./StockStatus";
@@ -11,11 +10,11 @@ interface PurchasePanelProps {
   purchase: PurchaseState;
   actions: PurchaseActions;
   canBuy: boolean;
-  actionsRef: RefObject<HTMLDivElement | null>;
 }
 
-// Stock, quantity, Add to cart and Buy now, in that order
-function PurchasePanel({ purchase, actions, canBuy, actionsRef }: PurchasePanelProps) {
+// Stock, quantity and Add to cart, in that order. On phones the Add to cart button lives in the
+// sticky bar at the bottom instead, so there is only ever one on screen.
+function PurchasePanel({ purchase, actions, canBuy }: PurchasePanelProps) {
   const { feedback, inCart } = actions;
   const canPickQuantity = canBuy && (!actions.ready || actions.purchasable);
 
@@ -36,7 +35,7 @@ function PurchasePanel({ purchase, actions, canBuy, actionsRef }: PurchasePanelP
         )}
       </div>
 
-      <div className="purchase-panel__actions" ref={actionsRef}>
+      <div className="purchase-panel__actions">
         <PurchaseButtons purchase={purchase} actions={actions} canBuy={canBuy} />
       </div>
 

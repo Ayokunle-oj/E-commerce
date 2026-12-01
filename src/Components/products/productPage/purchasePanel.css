@@ -21,9 +21,19 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
-.purchase-panel__actions {
-  display: flex;
-  gap: var(--space-3);
+/* Phones use the sticky bar for Add to cart (and its message), so none of these show there */
+.purchase-panel__actions,
+.purchase-panel__feedback {
+  display: none;
+}
+@media (min-width: 768px) {
+  .purchase-panel__actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .purchase-panel__feedback:not(:empty) {
+    display: block;
+  }
 }
 
 .purchase-panel__feedback {
@@ -31,9 +41,6 @@
   color: var(--success);
   font-size: var(--text-sm);
   font-weight: 600;
-}
-.purchase-panel__feedback:empty {
-  display: none;
 }
 .purchase-panel__feedback--info {
   color: var(--text-muted);
@@ -43,9 +50,8 @@
   font-weight: 700;
 }
 
-/* The two buttons are shared with the sticky bar, so their look lives here, scoped by name */
-.purchase-buttons__add,
-.purchase-buttons__buy {
+/* The Add to cart button is shared with the sticky bar, so its look lives here */
+.purchase-buttons__add {
   display: inline-flex;
   flex: 1;
   align-items: center;
@@ -66,16 +72,10 @@
   background: var(--primary);
   color: var(--on-primary);
 }
-.purchase-buttons__buy {
-  background: var(--surface);
-  color: var(--primary-text, var(--primary));
-}
-.purchase-buttons__add:active,
-.purchase-buttons__buy:active {
+.purchase-buttons__add:active {
   transform: scale(0.98);
 }
-.purchase-buttons__add:disabled,
-.purchase-buttons__buy:disabled {
+.purchase-buttons__add:disabled {
   border-color: var(--border);
   background: var(--border);
   color: var(--text-muted);

@@ -7,6 +7,7 @@
 //
 //   Product         What it shows
 //   p01 Backpack    one variation (colour swatches with pictures)
+//   p02 Crossbody   colour swatches + design buttons (bags), one design/colour combination missing
 //   p03 Phone       storage cards + colour swatches, some combinations missing, one sold out
 //   p04 Sneakers    size buttons + colour swatches, price depends on size, size 44 sold out,
 //                   grey only in some sizes, grey has no picture of its own
@@ -114,6 +115,48 @@ const CONFIGS: Record<string, VariationConfig> = {
     }),
   ),
 
+  // Bags: colour + design. Olive is not made in the studded design.
+  p02: build(
+    "p02",
+    "URB-CB",
+    [
+      {
+        key: "colour",
+        label: "Colour",
+        display: "swatches",
+        options: [
+          colours.black,
+          { value: "tan", label: "Tan", swatch: "#b08968" },
+          { value: "olive", label: "Olive", swatch: "#556b2f" },
+        ],
+      },
+      {
+        key: "design",
+        label: "Design",
+        display: "buttons",
+        options: [
+          { value: "plain", label: "Plain" },
+          { value: "quilted", label: "Quilted" },
+          { value: "studded", label: "Studded" },
+        ],
+      },
+    ],
+    (o) => {
+      if (o.colour === "olive" && o.design === "studded") return null;
+      const offers: Record<string, Omit<Offer, "stock">> = {
+        plain: { price: 6500, oldPrice: 8000 },
+        quilted: { price: 7500, oldPrice: 9000 },
+        studded: { price: 8200, oldPrice: 9800 },
+      };
+      const offer = offers[o.design];
+      if (!offer) return null;
+      return {
+        ...offer,
+        stock: o.colour === "tan" && o.design === "plain" ? 3 : 6,
+      };
+    },
+  ),
+
   // Storage cards + colour swatches. Gold exists only in 128GB, black 256GB is sold out.
   p03: build(
     "p03",
@@ -160,15 +203,16 @@ const CONFIGS: Record<string, VariationConfig> = {
       const price =
         { "64gb": 78000, "128gb": 92000, "256gb": 118000 }[o.storage] ?? 0;
       const stockByCombination: Record<string, number> = {
-          "black-64gb": 7,
-          "black-128gb": 5,
-          "black-256gb": 0,
-          "blue-64gb": 4,
-          "blue-128gb": 3,
-          "blue-256gb": 2,
-          "gold-128gb": 1,
-        };
-      const stock = stockByCombination[`${o.colour}-${o.storage}`] ?? 0;
+        "black-64gb": 7,
+        "black-128gb": 5,
+        "black-256gb": 0,
+        "blue-64gb": 4,
+        "blue-128gb": 3,
+        "blue-256gb": 2,
+        "gold-128gb": 1,
+      };
+      const stock =
+        stockByCombination[`${o.colour}-${o.storage}`] ?? 0;
       return { price, stock };
     },
   ),
@@ -204,20 +248,20 @@ const CONFIGS: Record<string, VariationConfig> = {
         return null;
       const big = o.size === "42" || o.size === "43" || o.size === "44";
       const stockByCombination: Record<string, number> = {
-          "black-40": 6,
-          "black-41": 5,
-          "black-42": 4,
-          "black-43": 3,
-          "black-44": 0,
-          "white-40": 5,
-          "white-41": 4,
-          "white-42": 3,
-          "white-43": 0,
-          "white-44": 0,
-          "grey-41": 3,
-          "grey-42": 2,
-          "grey-43": 2,
-        };
+        "black-40": 6,
+        "black-41": 5,
+        "black-42": 4,
+        "black-43": 3,
+        "black-44": 0,
+        "white-40": 5,
+        "white-41": 4,
+        "white-42": 3,
+        "white-43": 0,
+        "white-44": 0,
+        "grey-41": 3,
+        "grey-42": 2,
+        "grey-43": 2,
+      };
       const stock = stockByCombination[`${o.colour}-${o.size}`] ?? 0;
       return big
         ? { price: 24500, oldPrice: 29500, stock }

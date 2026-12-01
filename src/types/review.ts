@@ -13,6 +13,7 @@ export interface Review {
   body: string;
   images: string[];
   verifiedPurchase: boolean;
+  purchaseId?: string;
   variantLabel?: string;
   helpful: number;
 }
@@ -28,6 +29,34 @@ export interface EligiblePurchase {
   purchaseId: string;
   orderId: string;
   variantLabel?: string;
+  deliveredOn?: string;
+}
+
+export interface ReviewInput {
+  productId: string;
+  userId: string;
+  authorName: string;
+  authorAvatar?: string;
+  purchaseId: string;
+  rating: number;
+  title: string;
+  body: string;
+  images: string[];
+}
+
+export interface ReviewQuery {
+  productId: string;
+  filter: ReviewFilter;
+  page: number;
+  pageSize: number;
+  userId?: string;
+}
+
+export interface ReviewPage {
+  reviews: Review[];
+  total: number;
+  hasMore: boolean;
+  markedHelpful: string[];
 }
 
 export type ReviewEligibility =
