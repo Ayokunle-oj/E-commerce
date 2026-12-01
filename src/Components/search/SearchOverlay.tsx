@@ -1,9 +1,26 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Search, X } from "lucide-react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, SlidersHorizontal, X } from "lucide-react";
 import { buildPanel, type IndexedItem } from "./panelModel";
-import { categoryUrl, MAX_QUERY_LENGTH, searchUrl } from "./searchParams";
+import {
+  categoryUrl,
+  countActiveFilters,
+  MAX_QUERY_LENGTH,
+  parseSearchParams,
+  SEARCH_PATH,
+  searchUrl,
+} from "./searchParams";
+import { EMPTY_FILTERS, type SearchFilters } from "./types";
+import { Filter } from "../filter/Filter";
 import { useSearch } from "./useSearch";
 import { useSearchHistory } from "./useSearchHistory";
 import { SearchSuggestions } from "./SearchSuggestions";
@@ -13,7 +30,7 @@ interface SearchOverlayProps {
   initialValue: string;
   placeholder: string;
   onClose: () => void; // close and give focus back
-  onSearch: (term: string) => void;
+  onSearch: (term: string, filters: SearchFilters) => void; // filters chosen with the filter button
 }
 
 /**
@@ -21,11 +38,26 @@ interface SearchOverlayProps {
  * input, and below it recent searches / trending / live suggestions. It is drawn on document.body
  * so no sticky header can clip it. It shrinks to the space above the phone keyboard.
  */
-export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: SearchOverlayProps) {
+export function SearchOverlay({
+  initialValue,
+  placeholder,
+  onClose,
+  onSearch,
+}: SearchOverlayProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(initialValue);
   const [activeIndex, setActiveIndex] = useState(-1);
+  // On the results page the filters already in the address are the starting point.
+  const [filters, setFilters] = useState<SearchFilters>(() =>
+    pathname === SEARCH_PATH
+      ? parseSearchParams(params).filters
+      : EMPTY_FILTERS,
+  );
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = countActiveFilters(filters);
   const [view, setView] = useState(() => ({
     top: window.visualViewport?.offsetTop ?? 0,
     height: window.visualViewport?.height ?? window.innerHeight,
@@ -43,7 +75,10 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
   useEffect(() => {
     const viewport = window.visualViewport;
     const update = () =>
-      setView({ top: viewport?.offsetTop ?? 0, height: viewport?.height ?? window.innerHeight });
+      setView({
+        top: viewport?.offsetTop ?? 0,
+        height: viewport?.height ?? window.innerHeight,
+      });
     viewport?.addEventListener("resize", update);
     viewport?.addEventListener("scroll", update);
     window.addEventListener("resize", update);
@@ -65,9 +100,10 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
 
   function submit(term: string) {
     const text = term.trim().replace(/\s+/g, " ");
-    if (!text) return;
-    history.add(text);
-    onSearch(text);
+    // With filters chosen, an empty box is allowed: it shows every product that matches them.
+    if (!text && filterCount === 0) return;
+    if (text) history.add(text);
+    onSearch(text, filters);
   }
 
   function choose(item: IndexedItem) {
@@ -107,7 +143,9 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
         break;
       case "ArrowUp":
         event.preventDefault();
-        setActiveIndex((index) => (count === 0 ? -1 : index <= 0 ? count - 1 : index - 1));
+        setActiveIndex((index) =>
+          count === 0 ? -1 : index <= 0 ? count - 1 : index - 1,
+        );
         break;
       case "Enter": {
         const item = panel.items[activeIndex];
@@ -148,7 +186,12 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
       }}
     >
       <div className="search-overlay__top">
-        <button type="button" className="search-overlay__back" aria-label="Close search" onClick={onClose}>
+        <button
+          type="button"
+          className="search-overlay__back"
+          aria-label="Close search"
+          onClick={onClose}
+        >
           <ArrowLeft size={22} aria-hidden="true" />
         </button>
         <form
@@ -194,8 +237,24 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
               <X size={18} aria-hidden="true" />
             </button>
           )}
-          <button type="submit" className="search-bar__submit" aria-label="Search">
-            <Search size={20} aria-hidden="true" />
+          {/* In here the search button becomes the filter button. Enter (or the keyboard's
+              search key) still runs the search. */}
+          <button
+            type="button"
+            className="search-bar__submit"
+            aria-label={
+              filterCount > 0 ? `Filters, ${filterCount} applied` : "Filters"
+            }
+            aria-haspopup="dialog"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(true)}
+          >
+            <SlidersHorizontal size={20} aria-hidden="true" />
+            {filterCount > 0 && (
+              <span className="filter__badge" aria-hidden="true">
+                {filterCount}
+              </span>
+            )}
           </button>
         </form>
       </div>
@@ -211,6 +270,21 @@ export function SearchOverlay({ initialValue, placeholder, onClose, onSearch }: 
         onRemoveHistory={history.remove}
         onClearHistory={history.clear}
         onRetry={retry}
+      />
+
+      <Filter
+        open={filtersOpen}
+        query={query}
+        filters={filters}
+        onChange={setFilters}
+        onClose={() => {
+          setFiltersOpen(false);
+          inputRef.current?.focus();
+        }}
+        onApply={() => {
+          setFiltersOpen(false);
+          submit(value);
+        }}
       />
     </div>,
     document.body,

@@ -7,6 +7,7 @@
 }
 
 .search-bar__input {
+  display: block; /* no stray gap under the box */
   width: 100%;
   min-height: 48px;
   padding: 0 56px 0 var(--space-5);
@@ -31,9 +32,11 @@
 
 .search-bar__submit {
   position: absolute;
+  top: 50%;
   right: 4px;
   width: 40px;
   height: 40px;
+  transform: translateY(-50%); /* centred in the box, whatever its height */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -89,4 +92,7 @@
   cursor: pointer;
   caret-color: transparent;
   text-overflow: ellipsis;
+}
+.search-bar__trigger:focus-visible {
+  outline: none;
 }

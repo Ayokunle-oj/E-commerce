@@ -1,0 +1,217 @@
+/* Uses only variables from roots.css. Declares none. */
+
+/* Sits above the search overlay (which is z-index 1000) */
+.filter {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-end; /* phones: bottom sheet */
+  justify-content: center;
+  /* A fixed dark scrim in both themes, same as the other dialogs */
+  background: rgb(0 0 0 / 0.55);
+}
+
+.filter__sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - var(--space-5));
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--surface);
+  color: var(--text);
+  animation: filter-in var(--duration-fast) var(--ease-out);
+}
+@keyframes filter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+.filter__header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.filter__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.filter__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.filter__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.filter__close:hover {
+  background: var(--background);
+  color: var(--text);
+}
+.filter__close:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Only the middle scrolls; the title and the buttons stay in view */
+.filter__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+}
+.filter__loading,
+.filter__error {
+  margin: 0;
+  color: var(--text-muted);
+}
+.filter__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.filter__error p {
+  margin: 0;
+}
+.filter__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text, var(--primary));
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.filter__footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.filter__clear {
+  flex: none;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.filter__clear:disabled {
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: default;
+}
+.filter__apply {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.filter__apply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.filter__clear:focus-visible,
+.filter__apply:focus-visible,
+.filter__link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* From 640px up: a centred card instead of a bottom sheet */
+@media (min-width: 40rem) {
+  .filter {
+    align-items: center;
+  }
+  .filter__sheet {
+    width: 28rem;
+    max-width: calc(100vw - var(--space-5));
+    max-height: min(42rem, calc(100dvh - var(--space-6)));
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter__sheet {
+    animation: none;
+  }
+  .filter__apply {
+    transition: none;
+  }
+}
+
+/* Count on the filter button inside the search page (a ring in the bar colour keeps it clean) */
+.filter__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--accent, var(--error));
+  color: var(--on-accent, var(--on-error));
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+}

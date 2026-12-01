@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
-import { SEARCH_PATH } from "./searchParams";
+import { countActiveFilters, SEARCH_PATH, searchUrl } from "./searchParams";
 import { SearchOverlay } from "./SearchOverlay";
 import "./SearchBar.css";
 
@@ -24,6 +24,7 @@ export function SearchBar({
   autoFocus = false,
 }: SearchBarProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [params] = useSearchParams();
   const triggerRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(autoFocus);
@@ -58,7 +59,11 @@ export function SearchBar({
         aria-expanded={open}
         onClick={() => setOpen(true)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
+          if (
+            event.key === "Enter" ||
+            event.key === " " ||
+            event.key === "ArrowDown"
+          ) {
             event.preventDefault();
             setOpen(true);
           }
@@ -79,10 +84,14 @@ export function SearchBar({
           initialValue={value}
           placeholder={placeholder}
           onClose={close}
-          onSearch={(term) => {
+          onSearch={(term, filters) => {
             setValue(term);
             setOpen(false);
-            onSearch(term);
+            // Filters chosen in the search page: open the results with them applied.
+            // No filters: behave exactly as before and let the page decide.
+            if (countActiveFilters(filters) > 0)
+              navigate(searchUrl(term, filters));
+            else onSearch(term);
           }}
         />
       )}
