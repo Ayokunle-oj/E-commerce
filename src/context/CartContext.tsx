@@ -13,7 +13,7 @@ export interface CartContextValue {
   items: CartLine[];
   wishlist: Product[];
   last: LastAction | null;
-  itemCount: number; // total quantity, used for the nav badges
+  itemCount: number; // number of distinct cart entries, used for the nav badges
   subtotal: number; // items only, before delivery and promo
   addToCart: (product: Product) => void;
   setQuantity: (id: string, quantity: number) => void;

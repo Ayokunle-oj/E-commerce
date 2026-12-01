@@ -1,4 +1,6 @@
 import type { Product } from "../../types/product";
+import { withListingDefaults } from "../../data/variantUtils";
+import { getVariationConfig } from "../../data/productVariations";
 
 // PLACEHOLDER DATA: sample products and sample images, for building and testing the layout.
 // The verified, quality and oldPrice values below are SAMPLES. In your real data:
@@ -10,13 +12,14 @@ import type { Product } from "../../types/product";
 const img = (n: number) =>
   `/images/products/p${String(n).padStart(2, "0")}.svg`;
 
-export const products: Product[] = [
+const catalog: Product[] = [
   {
     id: "p01",
     name: "Campus Laptop Backpack",
     description:
       "Roomy backpack with a laptop pocket, a front zip pocket and padded straps.",
     category: "Bags",
+    brand: "Urbanpack",
     price: 18500,
     oldPrice: 24000,
     stock: 24,
@@ -32,6 +35,7 @@ export const products: Product[] = [
     description:
       "Small crossbody bag with an adjustable strap and a zip closure, sized for a phone and essentials.",
     category: "Bags",
+    brand: "Urbanpack",
     price: 6500,
     oldPrice: 8000,
     stock: 31,
@@ -43,10 +47,11 @@ export const products: Product[] = [
   },
   {
     id: "p03",
-    name: "Budget Android Phone 64GB",
+    name: "Budget Android Phone",
     description:
-      "Entry-level Android phone with 64GB of storage and a large screen for calls, browsing and class apps.",
+      "Entry-level Android phone with a large screen for calls, browsing and class apps. Choose 64GB, 128GB or 256GB.",
     category: "Phones",
+    brand: "Zentra",
     price: 78000,
     stock: 15,
     rating: 4.4,
@@ -61,6 +66,7 @@ export const products: Product[] = [
     description:
       "Lightweight lace-up sneakers with a cushioned sole for walking around campus.",
     category: "Shoes",
+    brand: "Stride",
     price: 22000,
     oldPrice: 27500,
     stock: 18,
@@ -73,6 +79,7 @@ export const products: Product[] = [
     name: "Classic Analog Watch",
     description: "Analog watch with a round dial and a comfortable strap.",
     category: "Watches",
+    brand: "Chrono & Co",
     price: 15000,
     stock: 9,
     rating: 4.6,
@@ -86,6 +93,7 @@ export const products: Product[] = [
     name: "Wireless Earbuds",
     description: "Bluetooth earbuds with a charging case, for music and calls.",
     category: "Earbuds",
+    brand: "Voltix",
     price: 12000,
     oldPrice: 15000,
     stock: 40,
@@ -101,6 +109,7 @@ export const products: Product[] = [
     description:
       "Over-ear Bluetooth headphones with noise cancelling and soft ear cushions for long study sessions.",
     category: "Earbuds",
+    brand: "Voltix",
     price: 35000,
     stock: 4,
     rating: 4.8,
@@ -115,6 +124,7 @@ export const products: Product[] = [
     description:
       "Slim 14-inch laptop for coursework, browsing and video calls.",
     category: "Laptops",
+    brand: "Zentra",
     price: 285000,
     stock: 6,
     rating: 4.5,
@@ -129,6 +139,7 @@ export const products: Product[] = [
     description:
       "Relaxed-fit cotton t-shirt with a soft feel and a loose, oversized cut.",
     category: "Fashion",
+    brand: "Threadhouse",
     price: 8500,
     oldPrice: 10000,
     stock: 60,
@@ -143,6 +154,7 @@ export const products: Product[] = [
     name: "Zip-up Hoodie",
     description: "Full-zip hoodie with two front pockets for cool evenings.",
     category: "Fashion",
+    brand: "Threadhouse",
     price: 16000,
     stock: 22,
     rating: 4.8,
@@ -155,6 +167,7 @@ export const products: Product[] = [
     description:
       "High-capacity power bank with two USB ports, enough to charge a phone several times.",
     category: "Chargers",
+    brand: "Voltix",
     price: 14500,
     oldPrice: 18000,
     stock: 35,
@@ -170,6 +183,7 @@ export const products: Product[] = [
     description:
       "Compact Bluetooth speaker with a built-in battery for hostel rooms and outings.",
     category: "Speakers",
+    brand: "Voltix",
     price: 11500,
     stock: 27,
     rating: 4.6,
@@ -184,6 +198,7 @@ export const products: Product[] = [
     description:
       "Wireless game controller with a comfortable grip and responsive buttons.",
     category: "Gaming",
+    brand: "Playforge",
     price: 13500,
     oldPrice: 16500,
     stock: 12,
@@ -197,6 +212,7 @@ export const products: Product[] = [
     description:
       "Compact action camera for recording trips, sports and everyday moments.",
     category: "Cameras",
+    brand: "Zentra",
     price: 42000,
     stock: 5,
     rating: 4.2,
@@ -209,6 +225,7 @@ export const products: Product[] = [
     description:
       "Lightweight glasses with a blue light filter for long hours on screens.",
     category: "Eyewear",
+    brand: "Clearview",
     price: 4500,
     oldPrice: 6000,
     stock: 50,
@@ -224,6 +241,7 @@ export const products: Product[] = [
     description:
       "Stainless steel bracelet with a secure clasp for everyday wear.",
     category: "Jewelry",
+    brand: "Gleam",
     price: 3800,
     stock: 70,
     rating: 4.5,
@@ -238,6 +256,7 @@ export const products: Product[] = [
     description:
       "Lightweight face serum with vitamin C, for a daily skincare routine.",
     category: "Beauty",
+    brand: "Dewlab",
     price: 6200,
     oldPrice: 7500,
     stock: 2,
@@ -251,6 +270,7 @@ export const products: Product[] = [
     description:
       "1.5 litre electric kettle with auto shut-off, quick for tea, noodles and more.",
     category: "Kitchen",
+    brand: "HomeNest",
     price: 9800,
     stock: 30,
     rating: 4.7,
@@ -265,6 +285,7 @@ export const products: Product[] = [
     description:
       "Rechargeable LED desk lamp with adjustable brightness for late-night reading.",
     category: "Lighting",
+    brand: "HomeNest",
     price: 5200,
     oldPrice: 6500,
     stock: 45,
@@ -280,6 +301,7 @@ export const products: Product[] = [
     description:
       "Small USB-powered desk fan with adjustable speed for warm hostel rooms.",
     category: "Fans",
+    brand: "HomeNest",
     price: 8500,
     stock: 38,
     rating: 4.5,
@@ -294,6 +316,7 @@ export const products: Product[] = [
     description:
       "Soft bedsheet set with a fitted sheet, a flat sheet and pillowcases.",
     category: "Bedding",
+    brand: "HomeNest",
     price: 12500,
     stock: 0,
     rating: 4.7,
@@ -308,6 +331,7 @@ export const products: Product[] = [
     description:
       "Beginner-friendly handbook covering programming fundamentals with simple examples.",
     category: "Books",
+    brand: "Pageturn",
     price: 7000,
     stock: 20,
     rating: 4.4,
@@ -320,6 +344,7 @@ export const products: Product[] = [
     description:
       "Pack of five ruled notebooks for lectures, notes and assignments.",
     category: "Stationery",
+    brand: "Pageturn",
     price: 3000,
     oldPrice: 3500,
     stock: 200,
@@ -335,6 +360,7 @@ export const products: Product[] = [
     description:
       "Set of resistance bands in different strengths for home workouts and stretching.",
     category: "Fitness",
+    brand: "FlexForm",
     price: 6800,
     oldPrice: 8500,
     stock: 25,
@@ -344,4 +370,51 @@ export const products: Product[] = [
     verified: true,
     quality: 77,
   },
+  {
+    id: "p25",
+    name: "Matte Foundation",
+    description:
+      "Lightweight matte foundation with buildable coverage, made for warm weather and long days.",
+    category: "Beauty",
+    brand: "Dewlab",
+    price: 7800,
+    stock: 20,
+    rating: 4.5,
+    sold: 640,
+    image: img(25),
+  },
+  {
+    id: "p26",
+    name: "Parboiled Long Grain Rice",
+    description:
+      "Clean parboiled long grain rice that cooks fluffy and does not clump. Pick the bag size that fits your household.",
+    category: "Groceries",
+    brand: "FarmPlate",
+    price: 9800,
+    stock: 40,
+    rating: 4.6,
+    sold: 3200,
+    image: img(26),
+  },
+  {
+    id: "p27",
+    name: "Study Desk",
+    description:
+      "Sturdy study desk with a scratch-resistant top and a cable hole, sized for a laptop, books and a lamp.",
+    category: "Furniture",
+    brand: "Oakline",
+    price: 38000,
+    stock: 10,
+    rating: 4.7,
+    sold: 180,
+    image: img(27),
+    verified: true,
+    quality: 90,
+  },
 ];
+
+// The list the whole app uses. Prices, stock and the variants flag of products with options
+// are worked out from their variant data, so every screen shows the same numbers.
+export const products: Product[] = catalog.map((p) =>
+  withListingDefaults(p, getVariationConfig(p.id)),
+);

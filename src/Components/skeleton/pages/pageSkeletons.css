@@ -1,0 +1,1028 @@
+/* Page skeletons. Uses only variables from roots.css. Declares none.
+
+   Every page skeleton mirrors one real page. Where the real component's CSS is already in the
+   app's main bundle (product card, product grid, ad board, suggested picks) the skeleton reuses
+   those classes directly. The lazy pages (product, cart, wishlist, categories, account) carry
+   their CSS in their own file, which has not downloaded yet when a skeleton is needed, so their
+   dimensions are mirrored here. Each section names the file it mirrors: if you change a layout
+   there, change it here too. */
+
+/* ---------- Shared bits ---------- */
+
+.sk-rel {
+  position: relative;
+}
+
+/* A card: the same surface, border and radius the account, product and cart cards use */
+.sk-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* ---------- Product card (Components/products/productCard/ProductCard.css) ---------- */
+
+.sk-card__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1rem;
+}
+
+.sk-card__quality {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0.6875rem;
+}
+
+.sk-card__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ---------- Rows of cards that scroll sideways ---------- */
+
+.sk-row {
+  display: flex;
+  margin: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.sk-row__item {
+  display: flex;
+}
+
+/* Category page rows (Pages/categories/sub_categories/ProductSection.css) */
+.sk-row--panel {
+  gap: var(--space-3);
+  padding: 0 var(--space-3) var(--space-2);
+}
+.sk-row--panel .sk-row__item {
+  flex: none;
+  width: clamp(150px, 42vw, 200px);
+}
+
+/* "Similar items" under a product (Components/products/productPage/similarItems.css) */
+.sk-row--similar {
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4) var(--space-2);
+}
+.sk-row--similar .sk-row__item {
+  flex: 0 0 9.5rem;
+}
+
+/* ---------- Home: banner (Components/Adborad/AdBoard.css) ---------- */
+
+.sk-hero {
+  --sk-title: clamp(1.125rem, 0.4rem + 4vw, 1.75rem);
+}
+
+.sk-hero .ad-board__slide {
+  background: var(--skeleton-base);
+}
+
+/* The real slide fades its text in. A skeleton should simply be there. */
+.sk-hero .ad-board__content,
+.sk-hero .ad-board__media {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Headline: two lines, each as tall as the real heading's line box (line-height 1.1) */
+.sk-hero__title {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.sk-hero__title .skeleton {
+  height: calc(var(--sk-title) * 0.8);
+  margin-block: calc(var(--sk-title) * 0.15);
+}
+
+.sk-hero__cta {
+  height: 36px;
+  margin-top: var(--space-1);
+}
+
+.sk-hero__art {
+  width: min(100%, 220px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (min-width: 768px) {
+  .sk-hero {
+    --sk-title: clamp(1.25rem, 1rem + 2.2vw, 2.75rem);
+  }
+  .sk-hero__cta {
+    height: 40px;
+  }
+}
+
+.sk-hero__sub {
+  width: 100%; /* the content column shrinks to fit, so percentages need a real width to measure against */
+}
+
+/* ---------- Home: suggested picks (Components/suggestion/SuggestedPicks.css) ---------- */
+
+/* A skeleton never scrolls: no snapping, no scrollbar */
+.sk-picks .suggested_picks_list {
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+.sk-picks__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+}
+
+/* ---------- Categories (Pages/categories/categories.css) ---------- */
+
+.sk-categories {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-bottom: var(--space-6);
+}
+
+.sk-categories__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title title"
+    "search filter"
+    "chips chips";
+  gap: var(--space-3) var(--space-2);
+  padding: var(--space-4) var(--space-4) 0;
+}
+.sk-categories__title {
+  grid-area: title;
+}
+.sk-categories__search {
+  grid-area: search;
+  min-width: 0;
+}
+.sk-categories__filter {
+  grid-area: filter;
+}
+.sk-categories__filter-button {
+  width: 48px;
+  height: 48px;
+}
+
+/* Chips scroll edge to edge */
+.sk-chips {
+  grid-area: chips;
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4) var(--space-1);
+  list-style: none;
+  overflow: hidden;
+}
+
+.sk-categories__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+}
+
+.sk-categories__back {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 40px;
+  margin: 0 var(--space-4);
+}
+
+/* A section panel (ProductSection.css, "panel" look, without its colours) */
+.sk-panel {
+  margin: 0 var(--space-4);
+  padding: var(--space-3) 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-md) * 2);
+  background: var(--surface);
+}
+.sk-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-md) * 1.5);
+  background: var(--surface);
+}
+.sk-panel__subtitle {
+  margin-top: 2px;
+}
+.sk-panel .product-grid {
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .sk-categories__top {
+    grid-template-areas:
+      "title filter"
+      "chips chips";
+    align-items: center;
+    padding: var(--space-5) var(--space-5) 0;
+  }
+  /* The top navbar already has the search bar */
+  .sk-categories__search {
+    display: none;
+  }
+  .sk-categories__filter-button {
+    width: 6.5rem; /* icon + the word "Filters" */
+  }
+  .sk-chips {
+    margin: 0 calc(var(--space-5) * -1);
+    padding-left: var(--space-5);
+    padding-right: var(--space-5);
+  }
+  .sk-categories__back {
+    margin: 0 var(--space-5);
+  }
+  .sk-panel {
+    margin: 0 var(--space-5);
+    padding: var(--space-4) 0;
+  }
+  .sk-panel__header {
+    margin: 0 var(--space-4) var(--space-4);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  }
+  .sk-row--panel {
+    padding: 0 var(--space-4) var(--space-2);
+  }
+  .sk-row--panel .sk-row__item {
+    width: 200px;
+  }
+  .sk-panel .product-grid {
+    padding: 0 var(--space-4) var(--space-2);
+  }
+}
+
+/* ---------- Product page (Components/products/productPage/*.css) ---------- */
+
+.sk-product {
+  display: flex;
+  flex-direction: column;
+  max-width: 72rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+/* Phones: top bar with back, wishlist and cart buttons. Runs edge to edge. */
+.sk-product__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: var(--space-2) var(--space-4);
+}
+.sk-product__bar-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.sk-product__top {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* The gallery runs edge to edge on phones */
+.sk-product__gallery {
+  min-width: 0;
+  margin: 0 calc(var(--space-4) * -1);
+}
+.sk-product__frame {
+  position: relative;
+}
+.sk-product__counter {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+.sk-product__thumbs {
+  display: none;
+}
+
+.sk-product__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sk-product__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.sk-product__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sk-product__meta,
+.sk-product__tags {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sk-product__delivery {
+  padding: var(--space-3) var(--space-4);
+}
+.sk-product__delivery-row {
+  display: flex;
+  gap: var(--space-3);
+}
+.sk-product__delivery-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Tablet and up only; phones use the sticky bar */
+.sk-product__buy {
+  display: none;
+}
+
+.sk-product__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+}
+
+.sk-product__specs {
+  display: flex;
+  flex-direction: column;
+}
+.sk-product__spec-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.sk-product__spec-row:first-child {
+  border-top: 0;
+}
+
+.sk-product__inspection-title,
+.sk-product__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sk-product__checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sk-product__similar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/* Phones: the buy bar, stuck to the bottom */
+.sk-product__sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: auto calc(var(--space-4) * -1) 0;
+  padding: var(--space-3) var(--space-4)
+    calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.sk-product__sticky .skeleton:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .sk-product {
+    min-height: 0;
+    padding: 0 var(--space-5);
+  }
+  .sk-product__bar,
+  .sk-product__sticky {
+    display: none;
+  }
+  .sk-product__top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+  .sk-product__gallery {
+    margin: 0;
+  }
+  .sk-product__frame {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .sk-product__counter {
+    display: none;
+  }
+  .sk-product__thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+  }
+  .sk-product__buy {
+    display: flex;
+  }
+  .sk-product__buy .skeleton {
+    flex: 1;
+  }
+  .sk-product__sections {
+    gap: var(--space-5);
+    padding: var(--space-5) 0 var(--space-6);
+  }
+  .sk-row--similar {
+    margin: 0;
+    padding: 0 0 var(--space-2);
+  }
+  .sk-row--similar .sk-row__item {
+    flex-basis: 12.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sk-product__top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+}
+
+/* ---------- Cart + Wishlist header (Pages/cart/cart.css, Pages/wishlist/wishlist.css) ---------- */
+
+.sk-pagehead {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.sk-pagehead__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .sk-pagehead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sk-pagehead__back {
+    display: none;
+  }
+  .sk-pagehead__heading {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+}
+
+/* ---------- Cart (Pages/cart/cart.css, Components/cartItem/*.css) ---------- */
+
+.sk-cart {
+  display: flex;
+  flex-direction: column;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.sk-cart__layout {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sk-cart__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-cart-item {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.sk-cart-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.sk-cart-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sk-cart-item__top > .sk-text {
+  flex: 1;
+  min-width: 0;
+}
+.sk-cart-item__bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+.sk-cart-item__prices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sk-cart__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.sk-cart__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.sk-cart__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sk-cart__row--total {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+/* Phones use the sticky checkout bar instead of this button */
+.sk-cart__checkout {
+  display: none;
+}
+
+/* Phones: the checkout bar stays above the bottom navigation */
+.sk-cart__bar {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+  margin: var(--space-4) calc(var(--space-4) * -1) 0;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+@media (max-width: 767px) {
+  .sk-cart {
+    min-height: calc(
+      100dvh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+  .sk-cart__bar {
+    margin-top: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .sk-cart {
+    padding: var(--space-5);
+  }
+  .sk-cart__bar {
+    display: none;
+  }
+  .sk-cart__checkout {
+    display: block;
+  }
+}
+
+@media (min-width: 1024px) {
+  .sk-cart__layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+    gap: var(--space-5);
+  }
+  .sk-cart__aside {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-5));
+  }
+}
+
+/* ---------- Wishlist (Pages/wishlist/wishlist.css, wishlistItem.css) ---------- */
+
+.sk-wishlist {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.sk-wishlist__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sk-wish-item {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.sk-wish-item__thumb {
+  align-self: start;
+}
+.sk-wish-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.sk-wish-item__prices {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.sk-wish-item__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+.sk-wish-item__move {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 360px) {
+  .sk-wish-item {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .sk-wishlist {
+    padding: var(--space-5);
+  }
+  .sk-wishlist__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sk-wishlist__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Account frame (Pages/profile/account.css) ---------- */
+
+.sk-account {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+/* Phones have no sidebar: the account home carries the menu instead */
+.sk-account__sidebar {
+  display: none;
+}
+
+.sk-account__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  max-width: 52rem;
+}
+
+.sk-account__sample {
+  height: 2.25rem;
+}
+
+.sk-account__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sk-account__header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-account__empty {
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .sk-account {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+  .sk-account__sidebar {
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    gap: var(--space-3);
+  }
+  /* The back button is for phones only */
+  .sk-account__back {
+    display: none;
+  }
+}
+
+.sk-account__identity {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.sk-account__identity-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sk-account__nav {
+  gap: var(--space-4);
+  padding: var(--space-2);
+}
+.sk-account__nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sk-account__nav-group > .skeleton {
+  margin: var(--space-1) var(--space-3);
+}
+.sk-account__nav-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* ---------- Account overview (Pages/profile/overview.css) ---------- */
+
+.sk-overview-profile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex-direction: row;
+  gap: var(--space-4);
+}
+.sk-overview-profile__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sk-overview-profile__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sk-overview-profile__edit {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 40rem) {
+  .sk-overview-profile {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+  .sk-overview-profile__edit {
+    grid-column: auto;
+  }
+}
+
+.sk-overview-cards {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 48rem) {
+  .sk-overview-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sk-overview-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+}
+
+.sk-overview-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.sk-overview-address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sk-overview-address__tags {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.sk-overview-saved {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-overview-saved__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+@media (min-width: 40rem) {
+  .sk-overview-saved {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Phones only */
+.sk-overview-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.sk-overview-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sk-overview-menu__list {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.sk-overview-menu__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-3);
+}
+.sk-overview-menu__row + .sk-overview-menu__row {
+  border-top: 1px solid var(--border);
+}
+.sk-overview-menu__text {
+  flex: 1;
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .sk-overview-menu {
+    display: none;
+  }
+}
+
+/* ---------- Account profile (Pages/profile/profile.css) ---------- */
+
+.sk-profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sk-profile__photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.sk-profile__photo-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sk-profile__photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.sk-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sk-profile__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.sk-profile__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.sk-profile__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sk-profile__row-text {
+  flex: 1;
+  min-width: 0;
+}
+.sk-profile__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* ---------- Account addresses (Pages/profile/addresses.css) ---------- */
+
+.sk-addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sk-address-card {
+  justify-content: space-between;
+  height: 100%;
+}
+.sk-address-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.sk-address-card__tags {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.sk-address-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.sk-address-card__wide {
+  grid-column: 1 / -1;
+}

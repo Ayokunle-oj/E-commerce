@@ -1,0 +1,198 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.search-results {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+/* Phones only: the navbar already has the box from 768px */
+.search-results__mobile-search {
+  margin-bottom: var(--space-4);
+}
+@media (min-width: 768px) {
+  .search-results__mobile-search {
+    display: none;
+  }
+}
+
+.search-results__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.search-results__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.search-results__query {
+  color: var(--primary-text);
+}
+.search-results__count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.search-results__note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}
+.search-results__note a {
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.search-results__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+.search-results__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.search-results__sort-label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.search-results__select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px; /* stops iOS zooming on focus */
+}
+.search-results__select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+/* The Filters button opens the sheet on phones; from 768px the filters sit in the sidebar */
+@media (min-width: 768px) {
+  .search-results__filter-button {
+    display: none;
+  }
+}
+
+/* Applied filters */
+.search-results__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.filter-chip:hover {
+  background: var(--surface);
+}
+.search-results__clear {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.search-results__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Layout: one column on phones, sidebar + results from 768px */
+.search-results__layout {
+  display: block;
+}
+.search-results__sidebar {
+  display: none;
+}
+@media (min-width: 768px) {
+  .search-results__layout {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .search-results__sidebar {
+    display: block;
+    position: sticky;
+    top: calc(var(--navbar-height) + var(--space-4));
+    max-height: calc(100vh - var(--navbar-height) - var(--space-5));
+    overflow-y: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+}
+
+/* The shared grid has its own padding and 5 fixed columns. Beside a sidebar it needs to flow. */
+.search-results__main .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .search-results__main .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
+}
+.search-results__grid--busy {
+  opacity: 0.6;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.search-results__more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-5);
+}
+
+/* Loading placeholders: plain blocks, no animation */
+.search-results__skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.search-results__skeleton li {
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   Link,
   Route,
@@ -12,10 +12,6 @@ import MobileNav from "./Components/navbar/mobileNav/MobileNav";
 import Footer from "./Components/footer/Footer";
 import ErrorBoundary from "./Components/errorBoundary/ErrorBoundary";
 import { lazyWithRetry } from "./Components/errorBoundary/lazyWithRetry";
-import Home from "./Pages/home/Home";
-import Cart from "./Pages/cart/Cart";
-import Wishlist from "./Pages/wishlist/Wishlist";
-import Categories from "./Pages/categories/Categories";
 import NotFound from "./Components/errorBoundary/NotFound";
 import { AccountProvider } from "./Pages/profile/AccountProvider";
 import Login from "./Pages/login/Login";
@@ -24,7 +20,19 @@ import RequireAuth from "./Components/auth/RequireAuth";
 import { useAuth } from "./auth/authContext";
 import { useCart } from "./context/useCart";
 import { Heart, ShoppingBag, UserRound } from "lucide-react";
+import RouteBoundary from "./Components/skeleton/RouteBoundary";
+import HomeSkeleton from "./Components/skeleton/pages/HomeSkeleton";
+import { CategoriesRouteSkeleton } from "./Components/skeleton/pages/CategoriesSkeleton";
+import CartSkeleton from "./Components/skeleton/pages/CartSkeleton";
+import WishlistSkeleton from "./Components/skeleton/pages/WishlistSkeleton";
+import ProductPageSkeleton from "./Components/skeleton/pages/ProductPageSkeleton";
+import { AccountRouteSkeleton } from "./Components/skeleton/pages/AccountSkeletons";
 import "./App.css";
+
+const Home = lazyWithRetry(() => import("./Pages/home/Home"));
+const Cart = lazyWithRetry(() => import("./Pages/cart/Cart"));
+const Wishlist = lazyWithRetry(() => import("./Pages/wishlist/Wishlist"));
+const Categories = lazyWithRetry(() => import("./Pages/categories/Categories"));
 
 // The product page loads only when someone opens a product.
 // If the file fails to load, the page reloads once before showing the error screen.
@@ -90,10 +98,24 @@ function App() {
               Moving to another page clears the error. */}
           <ErrorBoundary resetKey={pathname}>
             <Routes>
-              <Route path="/" element={<Home />} />
+              <Route
+                path="/"
+                element={
+                  <RouteBoundary skeleton={<HomeSkeleton />}>
+                    <Home />
+                  </RouteBoundary>
+                }
+              />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/categories" element={<Categories />} />
+              <Route
+                path="/categories"
+                element={
+                  <RouteBoundary skeleton={<CategoriesRouteSkeleton />}>
+                    <Categories />
+                  </RouteBoundary>
+                }
+              />
               <Route
                 path="/cart"
                 element={
@@ -102,7 +124,9 @@ function App() {
                     title="Sign in to see your cart"
                     message="Log in or create an account to add items to your cart and check out."
                   >
-                    <Cart />
+                    <RouteBoundary skeleton={<CartSkeleton />}>
+                      <Cart />
+                    </RouteBoundary>
                   </RequireAuth>
                 }
               />
@@ -114,22 +138,18 @@ function App() {
                     title="Sign in to see your wishlist"
                     message="Log in or create an account to save items you like for later."
                   >
-                    <Wishlist />
+                    <RouteBoundary skeleton={<WishlistSkeleton />}>
+                      <Wishlist />
+                    </RouteBoundary>
                   </RequireAuth>
                 }
               />
               <Route
                 path="/product/:id"
                 element={
-                  <Suspense
-                    fallback={
-                      <div className="app_placeholder" role="status">
-                        <p>Loading...</p>
-                      </div>
-                    }
-                  >
+                  <RouteBoundary skeleton={<ProductPageSkeleton />}>
                     <ProductPage />
-                  </Suspense>
+                  </RouteBoundary>
                 }
               />
               <Route
@@ -152,15 +172,9 @@ function App() {
                     title="Sign in to see your profile"
                     message="Log in or create an account to manage your details, addresses and orders."
                   >
-                    <Suspense
-                      fallback={
-                        <div className="app_placeholder" role="status">
-                          <p>Loading...</p>
-                        </div>
-                      }
-                    >
+                    <RouteBoundary skeleton={<AccountRouteSkeleton />}>
                       <AccountRoutes />
-                    </Suspense>
+                    </RouteBoundary>
                   </RequireAuth>
                 }
               />

@@ -1,0 +1,84 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.purchase-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.purchase-panel__quantity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.purchase-panel__label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.purchase-panel__in-cart {
+  color: var(--success);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.purchase-panel__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.purchase-panel__feedback {
+  margin: 0;
+  color: var(--success);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.purchase-panel__feedback:empty {
+  display: none;
+}
+.purchase-panel__feedback--info {
+  color: var(--text-muted);
+}
+.purchase-panel__link {
+  color: var(--primary-text, var(--primary));
+  font-weight: 700;
+}
+
+/* The two buttons are shared with the sticky bar, so their look lives here, scoped by name */
+.purchase-buttons__add,
+.purchase-buttons__buy {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 3rem;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.purchase-buttons__add {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.purchase-buttons__buy {
+  background: var(--surface);
+  color: var(--primary-text, var(--primary));
+}
+.purchase-buttons__add:active,
+.purchase-buttons__buy:active {
+  transform: scale(0.98);
+}
+.purchase-buttons__add:disabled,
+.purchase-buttons__buy:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}

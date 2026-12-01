@@ -1,7 +1,5 @@
-import { Check, ShieldCheck, X } from "lucide-react";
+import { BadgeCheck, CircleCheck, CircleX } from "lucide-react";
 import type { Inspection } from "../../../data/productExtras";
-import QualityMeter from "./QualityMeter";
-import "./inspectionDetails.css";
 
 interface InspectionDetailsProps {
   quality?: number;
@@ -10,59 +8,55 @@ interface InspectionDetailsProps {
 
 const dateFormat = new Intl.DateTimeFormat("en-NG", {
   day: "numeric",
-  month: "short",
+  month: "long",
   year: "numeric",
 });
 
-function formatDate(iso: string) {
-  const date = new Date(`${iso}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? iso : dateFormat.format(date);
-}
-
-// What stands behind the Verified badge. Only shown for products that are verified
-// AND have real inspection data. Never fill this in with guesses.
 function InspectionDetails({ quality, inspection }: InspectionDetailsProps) {
+  const checkedAt = new Date(inspection.checkedOn);
+  const checkedLabel = Number.isNaN(checkedAt.getTime())
+    ? inspection.checkedOn
+    : dateFormat.format(checkedAt);
+
   return (
-    <section className="inspection-details" aria-labelledby="inspection-title">
-      <h2 className="inspection-details__title" id="inspection-title">
-        <ShieldCheck size={20} aria-hidden="true" />
-        Inspection details
+    <section className="pd-section" aria-labelledby="inspection-title">
+      <h2 className="pd-section__title" id="inspection-title">
+        Quality check
       </h2>
-
-      {quality !== undefined && <QualityMeter quality={quality} />}
-
-      <ul className="inspection-details__checks">
+      <p className="pd-section__lead">
+        <BadgeCheck size={18} aria-hidden="true" />
+        <span>
+          Checked by Fimba Go on <strong>{checkedLabel}</strong>
+          {quality !== undefined && (
+            <>
+              {" "}
+              with a quality score of <strong>{quality}/100</strong>
+            </>
+          )}
+          .
+        </span>
+      </p>
+      <ul className="inspection-checks">
         {inspection.checks.map(({ label, passed }) => (
-          <li className="inspection-details__check" key={label}>
+          <li key={label}>
             {passed ? (
-              <Check
-                className="inspection-details__pass"
-                size={16}
+              <CircleCheck
+                className="inspection-checks__pass"
+                size={17}
                 aria-hidden="true"
               />
             ) : (
-              <X
-                className="inspection-details__fail"
-                size={16}
+              <CircleX
+                className="inspection-checks__fail"
+                size={17}
                 aria-hidden="true"
               />
             )}
-            <span>
-              {label}
-              <span className="inspection-details__sr">
-                {passed ? ": passed" : ": failed"}
-              </span>
-            </span>
+            <span>{label}</span>
           </li>
         ))}
       </ul>
-
-      {inspection.note && (
-        <p className="inspection-details__note">{inspection.note}</p>
-      )}
-      <p className="inspection-details__date">
-        Checked by Fimba Go on {formatDate(inspection.checkedOn)}
-      </p>
+      {inspection.note && <p className="inspection-details__note">{inspection.note}</p>}
     </section>
   );
 }

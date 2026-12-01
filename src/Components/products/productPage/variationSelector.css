@@ -1,0 +1,239 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.variation-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.variation-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  scroll-margin-top: 5rem;
+  outline: none;
+}
+.variation-group__title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.variation-group__chosen {
+  color: var(--text);
+  font-weight: 700;
+}
+.variation-group__error {
+  margin: 0;
+  color: var(--error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.variation-group--error .variation-option__face,
+.variation-group--error .variation-select__control {
+  border-color: var(--error);
+}
+
+.variation-selector__notice {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.variation-selector__notice:empty {
+  display: none;
+}
+
+.variation-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Each option is a real radio button, hidden but still keyboard and screen-reader friendly */
+.variation-option {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+.variation-option__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1; /* above the visible face, so the radio itself is what gets clicked */
+}
+.variation-option__input:disabled {
+  cursor: not-allowed;
+}
+
+.variation-option__face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .variation-option__input:not(:disabled):not(:checked) + .variation-option__face:hover {
+    border-color: var(--text-muted);
+  }
+}
+.variation-option__input:checked + .variation-option__face {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+  color: var(--primary-text, var(--primary));
+}
+.variation-option__input:focus-visible + .variation-option__face {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Buttons: sizes, materials, volumes */
+.variation-option__face {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+/* Cards: storage, dimensions, weights */
+.variation-options--cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}
+.variation-option--cards {
+  display: flex;
+}
+.variation-option--cards .variation-option__face {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+.variation-option__label {
+  overflow-wrap: anywhere;
+}
+.variation-option__hint,
+.variation-option__price {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.variation-option__price {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.variation-option__tag {
+  color: var(--error);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+/* Swatches: colours and shades. A round chip, with the colour name in the title above. */
+.variation-option--swatches .variation-option__face {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+.variation-option__colour {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.variation-option--swatches .variation-option__input:checked + .variation-option__face {
+  border-width: 2px;
+}
+
+/* Not in stock for what is picked: crossed out, but still choosable so the buyer sees why */
+.variation-option--sold-out .variation-option__face {
+  color: var(--text-muted);
+}
+.variation-option--sold-out .variation-option__label,
+.variation-option--sold-out.variation-option--buttons .variation-option__face {
+  text-decoration: line-through;
+}
+.variation-option--sold-out .variation-option__colour {
+  opacity: 0.5;
+}
+/* Not offered together with what is picked: dashed and faded. Choosing it resets the clash. */
+.variation-option--incompatible .variation-option__face {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+.variation-option--incompatible .variation-option__colour,
+.variation-option--incompatible .variation-option__label,
+.variation-option--incompatible .variation-option__hint {
+  opacity: 0.55;
+}
+/* Never made at all */
+.variation-option--never .variation-option__face {
+  border-style: dashed;
+  opacity: 0.45;
+}
+
+/* Diagonal line over swatches and buttons that are out of stock or never made */
+.variation-option--sold-out .variation-option__face::after,
+.variation-option--never .variation-option__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--text-muted) calc(50% - 1px),
+    var(--text-muted) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+  pointer-events: none;
+}
+.variation-option--sold-out.variation-option--cards .variation-option__face::after {
+  display: none;
+}
+
+/* Dropdown */
+.variation-select {
+  position: relative;
+  max-width: 24rem;
+}
+.variation-select__control {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.variation-select__control:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .variation-option__face {
+    transition: none;
+  }
+}

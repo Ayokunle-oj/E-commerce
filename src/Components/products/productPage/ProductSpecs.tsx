@@ -1,24 +1,33 @@
-import "./productSpecs.css";
+import type { SpecGroup } from "../../../data/productExtras";
+import SectionCard from "./SectionCard";
 
 interface ProductSpecsProps {
-  details: { label: string; value: string }[];
+  groups: SpecGroup[];
 }
 
-function ProductSpecs({ details }: ProductSpecsProps) {
-  if (details.length === 0) return null;
+// Specifications as one or more tables. A group without rows is skipped.
+function ProductSpecs({ groups }: ProductSpecsProps) {
+  const filled = groups.filter((g) => g.rows.length > 0);
+  if (filled.length === 0) return null;
 
   return (
-    <section className="product-specs">
-      <h2 className="product-specs__title">Details</h2>
-      <dl className="product-specs__list">
-        {details.map(({ label, value }) => (
-          <div className="product-specs__row" key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
+    <SectionCard id="specifications" title="Specifications">
+      <div className="spec-groups">
+        {filled.map((group, i) => (
+          <div className="spec-group" key={group.title ?? i}>
+            {group.title && <h3 className="spec-group__title">{group.title}</h3>}
+            <dl className="spec-group__list">
+              {group.rows.map(({ label, value }) => (
+                <div className="spec-group__row" key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ))}
-      </dl>
-    </section>
+      </div>
+    </SectionCard>
   );
 }
 

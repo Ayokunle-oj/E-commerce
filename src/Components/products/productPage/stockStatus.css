@@ -1,0 +1,32 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.stock-status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.stock-status svg {
+  flex: none;
+  margin-top: 1px;
+}
+.stock-status--ok {
+  color: var(--success);
+}
+.stock-status--low {
+  color: var(--warning);
+}
+.stock-status--out {
+  color: var(--error);
+}
+.stock-status--neutral {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.stock-status__hint {
+  color: var(--text-muted);
+  font-weight: 500;
+}

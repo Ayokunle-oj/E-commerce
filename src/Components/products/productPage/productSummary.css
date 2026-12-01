@@ -10,9 +10,9 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-heading);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 
@@ -33,9 +33,30 @@
   font-weight: 600;
 }
 
+.product-summary__reviews {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text, var(--primary));
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.product-summary__divider {
+  color: var(--border);
+}
+.product-summary__brand {
+  align-self: center;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .product-summary__tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin: 0;
   font-size: 0.75rem;
@@ -51,18 +72,16 @@
   background: var(--surface);
   color: var(--success);
 }
-.product-summary__stock {
-  color: var(--error);
-}
-.product-summary__sold-out {
-  padding: 3px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--text);
-  color: var(--surface);
-}
 
 @media (min-width: 768px) {
   .product-summary__name {
-    font-size: var(--text-xl);
+    font-size: 1.75rem;
+  }
+}
+
+/* When the row wraps on very narrow phones the separator would dangle at the line end */
+@media (max-width: 26rem) {
+  .product-summary__divider {
+    display: none;
   }
 }

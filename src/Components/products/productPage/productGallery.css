@@ -9,32 +9,41 @@
   background: var(--background);
 }
 
-.product-gallery__track {
-  display: flex;
+/* Fixed square, so nothing jumps while images load */
+.product-gallery__viewport {
   aspect-ratio: 1;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  overflow: hidden;
+  touch-action: pan-y; /* the page can still scroll up and down; sideways is ours */
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.product-gallery__track::-webkit-scrollbar {
-  display: none;
+.product-gallery__viewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
 }
-
+.product-gallery__strip {
+  display: flex;
+  height: 100%;
+  transition: transform calc(var(--duration-fast) * 2.5) var(--ease-out);
+  will-change: transform;
+}
+.product-gallery__strip--dragging {
+  transition: none;
+}
 .product-gallery__slide {
   display: flex;
   flex: 0 0 100%;
   align-items: center;
   justify-content: center;
-  scroll-snap-align: start;
+  min-width: 0;
   color: var(--text-muted);
 }
 .product-gallery__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  user-select: none;
-  -webkit-user-select: none;
+  pointer-events: none;
 }
 
 .product-gallery__counter {
@@ -50,11 +59,80 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+  pointer-events: none;
 }
 
-/* Thumbnails: tablet and up */
-.product-gallery__thumbs {
+.product-gallery__enlarge,
+.product-gallery__arrow {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.product-gallery__enlarge {
+  top: var(--space-3);
+  right: var(--space-3);
+}
+.product-gallery__arrow {
+  top: 50%;
   display: none;
+  transform: translateY(-50%);
+}
+.product-gallery__arrow--prev {
+  left: var(--space-3);
+}
+.product-gallery__arrow--next {
+  right: var(--space-3);
+}
+.product-gallery__arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Thumbnails: one row under the picture, scrolls sideways when there are many */
+.product-gallery__thumbs {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.product-gallery__thumbs::-webkit-scrollbar {
+  display: none;
+}
+.product-gallery__thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.product-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-gallery__thumb--active {
+  border-color: var(--primary);
 }
 
 @media (min-width: 768px) {
@@ -63,34 +141,20 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
   }
+  .product-gallery__arrow {
+    display: inline-flex;
+  }
   .product-gallery__thumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: var(--space-3) 0 0;
-    padding: 0;
-    list-style: none;
+    padding: var(--space-3) 0 var(--space-1);
   }
   .product-gallery__thumb {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 4rem;
-    height: 4rem;
-    padding: 0;
-    overflow: hidden;
-    border: 2px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--background);
-    color: var(--text-muted);
-    cursor: pointer;
+    width: 4.5rem;
+    height: 4.5rem;
   }
-  .product-gallery__thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .product-gallery__thumb--active {
-    border-color: var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-gallery__strip {
+    transition: none;
   }
 }

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SlidersHorizontal, UserRound } from "lucide-react";
 import { SearchBar } from "../../search/SearchBar";
 import { useGreeting } from "../../../hooks/useGreeting";
+import { useHideOnScroll } from "../../../hooks/useHideOnScroll";
 import { BRAND_NAME } from "../../../data/brand";
 import "./MobileNav.css";
 
@@ -32,8 +34,18 @@ function MobileNav({
   const firstName = user?.name.split(" ")[0];
   const headline = useGreeting({ birthday: user?.birthday, justSignedIn });
 
+  const scrolledDown = useHideOnScroll();
+  // Never hide the bar while the person is typing in search: the on-screen
+  // keyboard makes the page scroll and the bar would vanish under their finger.
+  const [hasFocus, setHasFocus] = useState(false);
+  const hidden = scrolledDown && !hasFocus;
+
   return (
-    <header className="mobile_nav_container">
+    <header
+      className={`mobile_nav_container${hidden ? " mobile_nav_container--hidden" : ""}`}
+      onFocus={() => setHasFocus(true)}
+      onBlur={() => setHasFocus(false)}
+    >
       <Link className="mobile_profile" to="/account">
         <span className="mobile_avatar" aria-hidden="true">
           {user ? (
@@ -47,7 +59,7 @@ function MobileNav({
               initials(user.name)
             )
           ) : (
-            <UserRound size={22} />
+            <UserRound size={20} />
           )}
         </span>
         <span className="mobile_greeting">

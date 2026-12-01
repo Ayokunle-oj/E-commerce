@@ -42,3 +42,51 @@
   background: var(--primary);
   color: var(--on-primary);
 }
+
+/* The form wraps the input and its two buttons; the dropdown is a sibling, positioned under it */
+.search-bar {
+  display: block;
+}
+.search-bar__form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+/* Room for the clear button as well as the search button */
+.search-bar__input--clearable {
+  padding-right: 92px;
+}
+.search-bar__input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.search-bar__clear {
+  position: absolute;
+  right: 48px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.search-bar__clear:hover {
+  background: var(--primary-tint);
+  color: var(--text);
+}
+.search-bar__submit {
+  cursor: pointer;
+}
+
+/* The header box is a button-like field: it only opens the full-screen search */
+.search-bar__trigger {
+  cursor: pointer;
+  caret-color: transparent;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,56 @@
+/* Uses only variables from roots.css. Declares none. */
+
+/* The full-screen search page. Fixed to the visible screen; SearchOverlay sets top/height so
+   the phone keyboard never covers the list. */
+.search-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent; /* no grey/blue flash when a row is tapped */
+}
+
+.search-overlay__top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.search-overlay__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.search-overlay__back:hover {
+  background: var(--primary-tint);
+}
+.search-overlay__back:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.search-overlay__form {
+  flex: 1;
+  min-width: 0;
+}
+
+/* On wide screens the content stays a readable column instead of stretching edge to edge */
+@media (min-width: 768px) {
+  .search-overlay__top {
+    padding-inline: max(var(--space-4), calc((100% - 720px) / 2));
+  }
+}

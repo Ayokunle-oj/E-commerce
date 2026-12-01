@@ -1,0 +1,204 @@
+/* Uses only variables from roots.css. Declares none. */
+
+/* The body of the full-screen search page. It fills the space under the input and scrolls inside. */
+.search-panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) 0 var(--space-6);
+  background: var(--background);
+  color: var(--text);
+  text-align: left;
+}
+
+.search-panel__section {
+  padding: var(--space-2) 0;
+}
+.search-panel__section + .search-panel__section {
+  border-top: 1px solid var(--border);
+}
+.search-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-2);
+}
+.search-panel__title {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.search-panel__link {
+  min-height: 32px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.search-panel__notice,
+.search-panel__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.search-panel__empty {
+  align-items: flex-start;
+}
+
+/* Rows: trending, typed suggestions, products */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px; /* a comfortable tap target */
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+}
+.search-row:hover,
+.search-row--active {
+  background: var(--primary-tint);
+}
+.search-row--active {
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.search-row__icon {
+  flex: none;
+  color: var(--text-muted);
+}
+.search-row__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-row__typed {
+  font-weight: 400;
+}
+.search-row strong {
+  font-weight: 700;
+}
+.search-row--submit {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-1);
+}
+
+.search-row__thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--background);
+  color: var(--text-muted);
+}
+.search-row__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.search-row__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.search-row__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.search-row__price {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.search-row__soldout {
+  color: var(--error);
+}
+
+/* Chips: recent searches, categories, brands */
+.search-panel__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+}
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--background);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.search-chip:hover,
+.search-chip--active {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+.search-chip__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.search-chip__label svg {
+  flex: none;
+  color: var(--text-muted);
+}
+.search-chip__kind {
+  margin-left: var(--space-1);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.search-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.search-chip__remove:hover {
+  color: var(--text);
+}
+
+/* Phones: slightly roomier rows */
+@media (max-width: 767px) {
+  .search-row {
+    min-height: 48px;
+  }
+}

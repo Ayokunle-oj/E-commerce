@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
 import { ArrowLeft, Heart, ShoppingBag } from "lucide-react";
-import "./productTopBar.css";
+import { Link } from "react-router-dom";
 
 interface ProductTopBarProps {
   wishlisted: boolean;
@@ -18,39 +17,41 @@ function ProductTopBar({
   return (
     <header className="product-top-bar">
       <button
-        type="button"
         className="product-top-bar__button"
-        aria-label="Go back"
+        type="button"
         onClick={onBack}
+        aria-label="Go back"
       >
-        <ArrowLeft size={20} aria-hidden="true" />
+        <ArrowLeft size={22} aria-hidden="true" />
       </button>
 
-      <div className="product-top-bar__actions">
+      <nav className="product-top-bar__actions" aria-label="Product actions">
         <button
+          className="product-top-bar__button"
           type="button"
-          className={`product-top-bar__button${wishlisted ? " product-top-bar__button--on" : ""}`}
+          onClick={onToggleWishlist}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={wishlisted}
-          onClick={onToggleWishlist}
         >
-          <Heart size={20} fill={wishlisted ? "currentColor" : "none"} aria-hidden="true" />
+          <Heart
+            size={22}
+            fill={wishlisted ? "currentColor" : "none"}
+            aria-hidden="true"
+          />
         </button>
-
-        {/* The desktop navbar already has the cart */}
         <Link
           className="product-top-bar__button product-top-bar__cart"
           to="/cart"
-          aria-label={cartCount > 0 ? `Cart, ${cartCount} items` : "Cart"}
+          aria-label={`Cart${cartCount > 0 ? `, ${cartCount} items` : ""}`}
         >
-          <ShoppingBag size={20} aria-hidden="true" />
+          <ShoppingBag size={22} aria-hidden="true" />
           {cartCount > 0 && (
-            <span className="product-top-bar__badge" aria-hidden="true">
-              {cartCount > 99 ? "99+" : cartCount}
+            <span className="product-top-bar__count" aria-hidden="true">
+              {cartCount}
             </span>
           )}
         </Link>
-      </div>
+      </nav>
     </header>
   );
 }

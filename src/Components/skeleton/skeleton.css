@@ -1,0 +1,149 @@
+/* Loading skeletons: the building blocks.
+   Uses only variables from roots.css. Declares none.
+   The animation is one CSS transform on a pseudo-element, so it runs on the GPU and costs React nothing. */
+
+.skeleton {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1em;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--skeleton-base);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--skeleton-shine),
+    transparent
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* A block with a set width keeps it inside a flex row instead of shrinking */
+.sk--fixed {
+  flex: none;
+}
+
+.sk--fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Corner radius, named after the radii the real components use */
+.sk-r--none {
+  border-radius: 0;
+}
+.sk-r--md {
+  border-radius: var(--radius-md);
+}
+.sk-r--lg {
+  border-radius: calc(var(--radius-md) + var(--space-2)); /* same as a product card */
+}
+.sk-r--pill {
+  border-radius: var(--radius-pill);
+}
+.sk-r--circle {
+  border-radius: 50%;
+}
+
+/* Text: one bar per line. Each bar sits inside a line box of the same height as the real text,
+   so swapping the skeleton for the text does not move anything below it. */
+.sk-text {
+  display: block;
+  --sk-fs: 0.875rem;
+  --sk-lh: 1.3;
+}
+.sk-text--xs {
+  --sk-fs: 0.75rem;
+  --sk-lh: 1.35;
+}
+.sk-text--sm {
+  --sk-fs: 0.875rem;
+  --sk-lh: 1.3;
+}
+.sk-text--base {
+  --sk-fs: 1rem;
+  --sk-lh: 1.5;
+}
+.sk-text--lg {
+  --sk-fs: 1.125rem;
+  --sk-lh: 1.3;
+}
+.sk-text--xl {
+  --sk-fs: 1.5rem;
+  --sk-lh: 1.2;
+}
+.sk-text__line {
+  height: calc(var(--sk-fs) * 0.72);
+  margin-block: calc(var(--sk-fs) * (var(--sk-lh) - 0.72) / 2);
+}
+
+.sk-image {
+  width: 100%;
+}
+
+/* Buttons: heights match the real buttons (button.css, purchase bar, cart) */
+.sk-button--sm {
+  height: 2.25rem;
+}
+.sk-button--md {
+  height: 2.75rem;
+}
+.sk-button--lg {
+  height: 3rem;
+}
+
+.sk-avatar {
+  flex: none;
+}
+.sk-avatar--md {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.sk-avatar--lg {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.sk-avatar--xl {
+  width: 5rem;
+  height: 5rem;
+}
+
+/* Screen readers only */
+.skeleton-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Holds the space of a page for the first moments of a load, before the skeleton is drawn,
+   so the footer does not jump up and down. */
+.skeleton-reserve {
+  min-height: 60vh;
+}
+
+/* Reduced motion: keep the placeholders, drop the sweep */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    display: none;
+  }
+}

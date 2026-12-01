@@ -1,0 +1,255 @@
+/* Uses only variables from roots.css. Declares none. */
+
+/* Jump links */
+.section-nav {
+  min-width: 0;
+}
+.section-nav__list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0 var(--space-4);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.section-nav__list::-webkit-scrollbar {
+  display: none;
+}
+.section-nav__chip {
+  height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .section-nav__chip:hover {
+    border-color: var(--primary);
+    color: var(--primary-text, var(--primary));
+  }
+}
+
+/* Section frame. Same look as the description and inspection cards. */
+.pd-section {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  scroll-margin-top: 4.5rem; /* clears the sticky top bar */
+  min-width: 0;
+}
+.pd-section__title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+.pd-section__lead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.pd-section__lead svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--primary-text, var(--primary));
+}
+/* The older cards (description, quality check) get the same anchor offset */
+.pd-anchor {
+  scroll-margin-top: 4.5rem;
+}
+.product-description__text {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.inspection-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.inspection-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.inspection-checks svg {
+  flex: none;
+}
+.inspection-checks__pass {
+  color: var(--success);
+}
+.inspection-checks__fail {
+  color: var(--error);
+}
+.inspection-details__note {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.spec-groups {
+  display: grid;
+  gap: var(--space-4);
+}
+.spec-group__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.spec-group__list {
+  margin: 0;
+}
+.spec-group__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.spec-group__row:first-child {
+  border-top: 0;
+}
+.spec-group__row dt {
+  color: var(--text-muted);
+}
+.spec-group__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.feature-list + .spec-group__list {
+  margin-top: var(--space-3);
+}
+
+.feature-list,
+.info-list,
+.plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.feature-list li,
+.info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.feature-list svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success);
+}
+.info-list svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-muted);
+}
+.plain-list {
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+.plain-list li {
+  padding-left: var(--space-1);
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+}
+.faq-item {
+  border-top: 1px solid var(--border);
+}
+.faq-item:first-child {
+  border-top: 0;
+}
+.faq-item__question {
+  padding: var(--space-3) 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.faq-item__question:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.faq-item__answer {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.additional-info {
+  display: grid;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.delivery-info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.delivery-info svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-muted);
+}
+.delivery-info__text {
+  margin: 0;
+}
+.additional-info__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+.additional-info__row dt {
+  color: var(--text-muted);
+}
+.additional-info__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .section-nav__list {
+    margin: 0;
+    padding: 0;
+  }
+  .spec-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+  }
+}

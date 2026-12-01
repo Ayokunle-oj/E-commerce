@@ -16,40 +16,35 @@
   font-size: var(--text-lg);
 }
 .similar-items__all {
+  flex: none;
   color: var(--primary-text, var(--primary));
   font-size: var(--text-sm);
   font-weight: 700;
   text-decoration: none;
 }
-
-/* One row you swipe sideways. Cards keep a fixed width so they look the same as in the lists. */
+.similar-items__all:hover {
+  text-decoration: underline;
+}
 .similar-items__row {
-  display: flex;
-  gap: var(--space-2);
+  display: grid;
+  grid-auto-columns: minmax(10rem, 72%);
+  grid-auto-flow: column;
+  gap: var(--space-3);
   margin: 0 calc(var(--space-4) * -1);
   padding: 0 var(--space-4) var(--space-2);
   overflow-x: auto;
   list-style: none;
-  scroll-snap-type: x proximity;
-  scroll-padding: 0 var(--space-4);
-  scrollbar-width: none;
-}
-.similar-items__row::-webkit-scrollbar {
-  display: none;
+  scroll-snap-type: x mandatory;
 }
 .similar-items__item {
-  display: flex;
-  flex: 0 0 9.5rem;
+  min-width: 0;
   scroll-snap-align: start;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .similar-items__row {
+    grid-auto-columns: minmax(12rem, 30%);
     margin: 0;
     padding: 0 0 var(--space-2);
-    scrollbar-width: thin;
-  }
-  .similar-items__item {
-    flex-basis: 12.5rem;
   }
 }

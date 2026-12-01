@@ -1,30 +1,34 @@
 import { ShieldCheck } from "lucide-react";
 import RatingStars from "../../products/productCard/RatingStars";
+import { BRAND_NAME } from "../../../data/brand";
 import "./productSummary.css";
 
 interface ProductSummaryProps {
   name: string;
-  rating: number;
+  rating: number; // exact average, shown with one decimal
+  reviewCount: number;
   sold: number;
   verified?: boolean;
-  stock: number;
+  brand?: string;
+  onShowReviews: () => void;
 }
 
-const LOW_STOCK_LIMIT = 5;
 const compact = new Intl.NumberFormat("en", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
 
+// Name first, then rating / reviews / sold. The price comes right after this block.
 function ProductSummary({
   name,
   rating,
+  reviewCount,
   sold,
   verified,
-  stock,
+  brand,
+  onShowReviews,
 }: ProductSummaryProps) {
-  const soldOut = stock <= 0;
-  const lowStock = !soldOut && stock <= LOW_STOCK_LIMIT;
+  const hasReviews = reviewCount > 0;
 
   return (
     <div className="product-summary">
@@ -32,30 +36,37 @@ function ProductSummary({
 
       <p className="product-summary__meta">
         <span className="product-summary__rating">
-          <RatingStars rating={rating} size={14} />
-          <span className="product-summary__rating-value" aria-hidden="true">
-            {rating > 0 ? rating.toFixed(1) : "No ratings"}
-          </span>
+          <RatingStars rating={rating} size={16} />
+          {hasReviews && (
+            <span className="product-summary__rating-value" aria-hidden="true">
+              {rating.toFixed(1)}
+            </span>
+          )}
         </span>
-        <span className="product-summary__sold">
-          {compact.format(sold)} sold
+        <button
+          type="button"
+          className="product-summary__reviews"
+          onClick={onShowReviews}
+        >
+          {hasReviews
+            ? `(${reviewCount.toLocaleString("en")} ${reviewCount === 1 ? "review" : "reviews"})`
+            : "No reviews yet"}
+        </button>
+        <span className="product-summary__divider" aria-hidden="true">
+          |
         </span>
+        <span className="product-summary__sold">{compact.format(sold)} sold</span>
       </p>
 
-      {(verified || soldOut || lowStock) && (
+      {(verified || brand) && (
         <p className="product-summary__tags">
           {verified && (
             <span className="product-summary__verified">
               <ShieldCheck size={14} aria-hidden="true" />
-              Verified by Fimba Go
+              Verified by {BRAND_NAME}
             </span>
           )}
-          {soldOut && (
-            <span className="product-summary__sold-out">Sold out</span>
-          )}
-          {lowStock && (
-            <span className="product-summary__stock">Only {stock} left</span>
-          )}
+          {brand && <span className="product-summary__brand">Brand: {brand}</span>}
         </p>
       )}
     </div>

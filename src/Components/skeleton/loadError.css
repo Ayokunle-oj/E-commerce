@@ -1,0 +1,15 @@
+/* Uses only variables from roots.css. Declares none. */
+
+/* Keeps roughly the height of the page it replaces, so the footer stays where it was */
+.load-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  padding: var(--space-4);
+}
+
+.load-error .empty-state {
+  width: 100%;
+  max-width: 28rem;
+}

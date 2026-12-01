@@ -3,7 +3,6 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useState,
   type ReactNode,
 } from "react";
 import type { CartLine } from "../types/cart";
@@ -33,15 +32,11 @@ type Action =
   | { type: "unwishlist"; id: string }
   | { type: "toggleWishlist"; product: Product }
   | { type: "moveToCart"; id: string }
-  | { type: "reset"; userId: string | null }
   | { type: "undo" }
   | { type: "dismissUndo" };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "reset":
-      return init(action.userId);
-
     case "add": {
       const { product } = action;
       if (product.stock <= 0) return state;
@@ -175,7 +170,6 @@ function reducer(state: State, action: Action): State {
   }
 }
 
-// The cart a person starts with: whatever the server has saved for them (nothing for a guest).
 const init = (userId: string | null): State => {
   const saved = userId
     ? demoServer.loadCart(userId)
@@ -189,39 +183,40 @@ const init = (userId: string | null): State => {
   };
 };
 
-const NO_ITEMS: CartLine[] = [];
-const NO_PRODUCTS: Product[] = [];
-
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const signedIn = userId !== null;
+
+  return (
+    <CartStateProvider key={userId ?? "guest"} userId={userId}>
+      {children}
+    </CartStateProvider>
+  );
+}
+
+function CartStateProvider({
+  children,
+  userId,
+}: {
+  children: ReactNode;
+  userId: string | null;
+}) {
   const [state, dispatch] = useReducer(reducer, userId, init);
 
-  // A different person (or nobody) is now using the app: start from a fresh cart.
-  const [cartUserId, setCartUserId] = useState(userId);
-  if (cartUserId !== userId) {
-    setCartUserId(userId);
-    dispatch({ type: "reset", userId });
-  }
-
-  // Save the cart and wishlist after every change, so they are still there after a refresh.
-  const { items: savedItems, wishlist: savedWishlist } = state;
   useEffect(() => {
-    if (userId)
+    if (userId) {
       demoServer.saveCart(userId, {
-        items: savedItems,
-        wishlist: savedWishlist,
+        items: state.items,
+        wishlist: state.wishlist,
       });
-  }, [userId, savedItems, savedWishlist]);
+    }
+  }, [userId, state.items, state.wishlist]);
 
-  // Guests cannot change the cart or the wishlist. The screens ask them to sign in first;
-  // this is the safety net in case any screen forgets.
   const send = useCallback(
     (action: Action) => {
-      if (signedIn) dispatch(action);
+      if (userId) dispatch(action);
     },
-    [signedIn],
+    [userId],
   );
 
   const addToCart = useCallback(
@@ -229,7 +224,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [send],
   );
   const setQuantity = useCallback(
-    (id: string, quantity: number) => send({ type: "setQty", id, quantity }),
+    (id: string, quantity: number) =>
+      send({ type: "setQty", id, quantity }),
     [send],
   );
   const removeItem = useCallback(
@@ -257,19 +253,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [send],
   );
   const undo = useCallback(() => send({ type: "undo" }), [send]);
-  const dismissUndo = useCallback(() => send({ type: "dismissUndo" }), [send]);
+  const dismissUndo = useCallback(
+    () => send({ type: "dismissUndo" }),
+    [send],
+  );
 
-  // A guest always sees an empty cart and wishlist.
-  const items = signedIn ? state.items : NO_ITEMS;
-  const wishlist = signedIn ? state.wishlist : NO_PRODUCTS;
-  const last = signedIn ? state.last : null;
+  const { items, wishlist, last } = state;
 
   const value = useMemo<CartContextValue>(
     () => ({
       items,
       wishlist,
       last,
-      itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+      itemCount: items.length, // distinct cart entries (not summed quantity)
       subtotal: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
       addToCart,
       setQuantity,
