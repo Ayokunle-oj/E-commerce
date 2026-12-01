@@ -1,0 +1,106 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.inspection-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.inspection-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+}
+.inspection-card__title svg {
+  color: var(--success);
+}
+
+.inspection-card__meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+.inspection-card__meter-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.inspection-card__track {
+  flex: none;
+  width: 7rem;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.inspection-card__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+}
+.inspection-card__value {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.inspection-card__fill--very-low { background: var(--quality-very-low); }
+.inspection-card__fill--low { background: var(--quality-low); }
+.inspection-card__fill--fair { background: var(--quality-fair); }
+.inspection-card__fill--good { background: var(--quality-good); }
+.inspection-card__fill--high { background: var(--quality-high); }
+.inspection-card__value--very-low { color: var(--quality-very-low); }
+.inspection-card__value--low { color: var(--quality-low); }
+.inspection-card__value--fair { color: var(--quality-fair); }
+.inspection-card__value--good { color: var(--quality-good); }
+.inspection-card__value--high { color: var(--quality-high); }
+
+.inspection-card__checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inspection-card__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+.inspection-card__check svg {
+  flex: none;
+  margin-top: 2px;
+}
+.inspection-card__pass {
+  color: var(--success);
+}
+.inspection-card__fail {
+  color: var(--error);
+}
+.inspection-card__note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.inspection-card__date {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.inspection-card__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

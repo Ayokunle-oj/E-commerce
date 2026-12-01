@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { products } from "../products";
-import ProductView from "./ProductView";
+import ProductView from "../../search/ProductView";
 import "./productPage.css";
 
 // The route /product/:id. Finds the product (by id or slug) and hands it to the page.

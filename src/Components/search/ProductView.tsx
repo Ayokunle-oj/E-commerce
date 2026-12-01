@@ -1,36 +1,36 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { Product } from "../../../types/product";
-import { useCart } from "../../../context/useCart";
-import { getExtras } from "../../../data/productExtras";
-import { getVariationConfig } from "../../../data/productVariations";
-import { galleryImages } from "../../../data/variantUtils";
-import { getRelatedGroups } from "../../../data/related";
-import { useReviewSummary } from "../../../services/useReviewSummary";
-import { useVariantSelection } from "./useVariantSelection";
-import { usePurchaseActions } from "./usePurchaseActions";
-import { variationGroupId } from "./variationIds";
-import { scrollToSection } from "./scrollToSection";
-import ProductTopBar from "./ProductTopBar";
-import ProductGallery from "./ProductGallery";
-import ProductSummary from "./ProductSummary";
-import ProductPrice from "./ProductPrice";
-import VariationSelector from "./VariationSelector";
-import PurchasePanel from "./PurchasePanel";
-import StickyPurchaseBar from "./StickyPurchaseBar";
-import DeliveryInfo from "./DeliveryInfo";
-import AdditionalInfo from "./AdditionalInfo";
-import SectionNav, { type SectionLink } from "./SectionNav";
-import ProductDescription from "./ProductDescription";
-import ProductSpecs from "./ProductSpecs";
-import ProductDetailsSection from "./ProductDetailsSection";
-import InspectionDetails from "./InspectionDetails";
-import DeliverySection from "./DeliverySection";
-import ReturnsSection from "./ReturnsSection";
-import ReviewsSection from "./reviews/ReviewsSection";
-import FaqSection from "./FaqSection";
-import RelatedProducts from "./RelatedProducts";
-import "./productPage.css";
+import type { Product } from "../../types/product";
+import { useCart } from "../../context/useCart";
+import { getExtras } from "../../data/productExtras";
+import { getVariationConfig } from "../../data/productVariations";
+import { galleryImages } from "../../data/variantUtils";
+import { getRelatedGroups } from "../../data/related";
+import { useReviewSummary } from "../../services/useReviewSummary";
+import { useVariantSelection } from "../products/productPage/useVariantSelection";
+import { usePurchaseActions } from "../products/productPage/usePurchaseActions";
+import { variationGroupId } from "../products/productPage/variationIds";
+import { scrollToSection } from "../products/productPage/scrollToSection";
+import ProductTopBar from "../products/productPage/ProductTopBar";
+import ProductGallery from "../products/productPage/ProductGallery";
+import ProductSummary from "../products/productPage/ProductSummary";
+import ProductPrice from "../products/productPage/ProductPrice";
+import VariationSelector from "../products/productPage/VariationSelector";
+import PurchasePanel from "../products/productPage/PurchasePanel";
+import StickyPurchaseBar from "../products/productPage/StickyPurchaseBar";
+import DeliveryInfo from "../products/productPage/DeliveryInfo";
+import AdditionalInfo from "../products/productPage/AdditionalInfo";
+import SectionNav, { type SectionLink } from "../products/productPage/SectionNav";
+import ProductDescription from "../products/productPage/ProductDescription";
+import ProductSpecs from "../products/productPage/ProductSpecs";
+import ProductDetailsSection from "../products/productPage/ProductDetailsSection";
+import InspectionCard from "./InspectionCard";
+import DeliverySection from "../products/productPage/DeliverySection";
+import ReturnsSection from "../products/productPage/ReturnsSection";
+import ReviewsSection from "../products/productPage/reviews/ReviewsSection";
+import FaqSection from "../products/productPage/FaqSection";
+import RelatedProducts from "../products/productPage/RelatedProducts";
+import "../products/productPage/productPage.css";
 
 interface ProductViewProps {
   product: Product;
@@ -44,7 +44,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
   const location = useLocation();
   const { items, wishlist, itemCount, toggleWishlist } = useCart();
 
-  const extras = getExtras(product);
+  const extras = useMemo(() => getExtras(product), [product]);
   const canBuy = (product.status ?? "active") === "active";
   const summary = useReviewSummary(product.id);
 
@@ -66,13 +66,22 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
     const i = src ? images.indexOf(src) : -1;
     return i >= 0 ? i : null;
   };
-  const [activeIndex, setActiveIndex] = useState(() => indexOf(selection.focusImage) ?? 0);
-  const [seenFocus, setSeenFocus] = useState(selection.focusImage);
-  if (selection.focusImage !== seenFocus) {
-    setSeenFocus(selection.focusImage);
-    const jump = indexOf(selection.focusImage);
-    if (jump !== null) setActiveIndex(jump);
-  }
+  const selectionKey = Object.entries(selection.selection)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => JSON.stringify([key, value]))
+    .join("|");
+  const [galleryState, setGalleryState] = useState(() => ({
+    selectionKey,
+    index: indexOf(selection.focusImage) ?? 0,
+  }));
+  const activeIndex =
+    galleryState.selectionKey === selectionKey
+      ? galleryState.index
+      : (indexOf(selection.focusImage) ?? galleryState.index);
+  const setActiveIndex = useCallback(
+    (index: number) => setGalleryState({ selectionKey, index }),
+    [selectionKey],
+  );
 
   // "Please select a size": bring the first missing choice into view
   const focusGroup = useCallback((key: string) => {
@@ -209,7 +218,12 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
         {hasDetails && <ProductDetailsSection features={extras.features} rows={detailRows} />}
         {showInspection && extras.inspection && (
           <div id="inspection" className="pd-anchor">
-            <InspectionDetails quality={product.quality} inspection={extras.inspection} />
+            <InspectionCard
+              quality={product.quality}
+              checks={extras.inspection.checks}
+              note={extras.inspection.note}
+              checkedOn={extras.inspection.checkedOn}
+            />
           </div>
         )}
         {extras.delivery && <DeliverySection delivery={extras.delivery} />}
