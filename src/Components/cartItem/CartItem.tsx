@@ -13,6 +13,7 @@ import ProductThumb from "../cartItem/ProductThumb";
 import "./cartItem.css";
 
 const COMMIT_RATIO = 0.4; // swipe past 40% of the row to confirm
+const STRETCH_RATIO = 0.18; // past that point the row stretches like rubber, by at most 18% more
 const DRAG_DEADZONE = 8; // px of movement before a touch counts as a swipe
 const EDGE_GUARD = 24; // touches this close to the screen edge are left to the browser
 const COMMIT_DELAY = 180; // ms, lets the row finish sliding out
@@ -51,22 +52,27 @@ function CartItem({
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [armed, setArmed] = useState(false);
-  // The coloured panels only exist while the row is away from rest.
-  // Keeping them mounted at rest let their edges show through the card border.
-  const [revealed, setRevealed] = useState(false);
+  // Only the panel for the side being swiped exists, and only while the row is away from rest,
+  // so the other colour can never show. At rest nothing is mounted: mounted panels let their
+  // edges show through the card border.
+  const [side, setSide] = useState<"wishlist" | "delete" | null>(null);
+  // True while the row springs back after a swipe that did not go far enough
+  const [returning, setReturning] = useState(false);
 
   useEffect(() => {
     if (!playHint) return;
     const nudge = (value: number) => {
       liveOffset.current = value;
       setOffset(value);
-      if (value !== 0) setRevealed(true);
+      if (value !== 0) setSide(value > 0 ? "wishlist" : "delete");
     };
+    // Back to the middle between the two sides, so the colour never switches mid-slide
     const timers = [
       window.setTimeout(() => nudge(56), 500),
-      window.setTimeout(() => nudge(-56), 1100),
-      window.setTimeout(() => nudge(0), 1700),
-      window.setTimeout(() => onHintDone?.(), 2100),
+      window.setTimeout(() => nudge(0), 1000),
+      window.setTimeout(() => nudge(-56), 1500),
+      window.setTimeout(() => nudge(0), 2000),
+      window.setTimeout(() => onHintDone?.(), 2400),
     ];
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -80,14 +86,15 @@ function CartItem({
   function moveTo(value: number) {
     liveOffset.current = value;
     setOffset(value);
-    if (value !== 0) setRevealed(true);
+    if (value !== 0) setSide(value > 0 ? "wishlist" : "delete");
   }
 
   function reset() {
     startX.current = null;
     setDragging(false);
     setArmed(false);
-    if (liveOffset.current === 0) setRevealed(false);
+    if (liveOffset.current === 0) setSide(null);
+    else setReturning(true);
     moveTo(0);
   }
 
@@ -114,11 +121,21 @@ function CartItem({
     if (!dragging) {
       if (Math.abs(dx) < DRAG_DEADZONE) return;
       el.setPointerCapture(e.pointerId);
+      setReturning(false);
       setDragging(true);
     }
     const width = el.offsetWidth;
-    moveTo(Math.max(-width, Math.min(width, dx)));
-    setArmed(Math.abs(dx) >= width * COMMIT_RATIO);
+    // Follows the finger up to the confirm point, then pulls harder and harder (like stretched
+    // rubber) and stops a little further on, so the row can never be dragged right across
+    const commitPx = width * COMMIT_RATIO;
+    const maxExtra = width * STRETCH_RATIO;
+    const pulled = Math.abs(dx);
+    const shown =
+      pulled <= commitPx
+        ? pulled
+        : commitPx + maxExtra * (1 - Math.exp(-(pulled - commitPx) / maxExtra));
+    moveTo(dx < 0 ? -shown : shown);
+    setArmed(pulled >= commitPx);
   }
 
   function handlePointerUp() {
@@ -139,14 +156,19 @@ function CartItem({
         else onWishlist(item.lineId);
       }, COMMIT_DELAY);
     } else {
+      // Not far enough: it springs back
       setArmed(false);
+      setReturning(true);
       moveTo(0);
     }
   }
 
   function handleTransitionEnd(e: TransitionEvent<HTMLDivElement>) {
     if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
-    if (liveOffset.current === 0) setRevealed(false);
+    if (liveOffset.current === 0) {
+      setSide(null);
+      setReturning(false);
+    }
   }
 
   const armedSide = armed ? (offset > 0 ? "wishlist" : "delete") : null;
@@ -158,30 +180,35 @@ function CartItem({
 
   return (
     <li className="cart-item">
-      {revealed && (
+      {side !== null && (
         <div className="cart-item__actions" aria-hidden="true">
-          <div
-            className={`cart-item__panel cart-item__panel--wishlist${
-              armedSide === "wishlist" ? " cart-item__panel--armed" : ""
-            }`}
-          >
-            <Heart size={20} />
-            <span>Wishlist</span>
-          </div>
-          <div
-            className={`cart-item__panel cart-item__panel--delete${
-              armedSide === "delete" ? " cart-item__panel--armed" : ""
-            }`}
-          >
-            <span>Delete</span>
-            <Trash2 size={20} />
-          </div>
+          {side === "wishlist" ? (
+            <div
+              className={`cart-item__panel cart-item__panel--wishlist${
+                armedSide === "wishlist" ? " cart-item__panel--armed" : ""
+              }`}
+            >
+              <Heart size={20} />
+              <span>Wishlist</span>
+            </div>
+          ) : (
+            <div
+              className={`cart-item__panel cart-item__panel--delete${
+                armedSide === "delete" ? " cart-item__panel--armed" : ""
+              }`}
+            >
+              <span>Delete</span>
+              <Trash2 size={20} />
+            </div>
+          )}
         </div>
       )}
 
       <div
         ref={bodyRef}
-        className={`cart-item__body${dragging ? " cart-item__body--dragging" : ""}`}
+        className={`cart-item__body${dragging ? " cart-item__body--dragging" : ""}${
+          returning ? " cart-item__body--returning" : ""
+        }`}
         style={{
           transform: `translateX(${offset}px)`,
           transitionDuration: playHint ? "320ms" : undefined,
@@ -222,6 +249,12 @@ function CartItem({
               <X size={18} aria-hidden="true" />
             </button>
           </div>
+
+          {item.variantOptions !== undefined && item.variantOptions.length > 0 && (
+            <p className="cart-item__variant">
+              {item.variantOptions.map((o) => `${o.label}: ${o.value}`).join(" · ")}
+            </p>
+          )}
 
           {(item.verified || lowStock) && (
             <p className="cart-item__meta">

@@ -33,6 +33,7 @@
 .cart-item__panel--armed svg {
   transform: scale(1.25);
 }
+/* Only one panel is mounted at a time, so each one fills the row */
 .cart-item__panel--wishlist {
   justify-content: flex-start;
   background: var(--accent);
@@ -60,6 +61,11 @@
 }
 .cart-item__body--dragging {
   transition: none;
+}
+/* Let go before the confirm point: it snaps back fast and settles softly, like stretched rubber */
+.cart-item__body--returning {
+  transition-duration: 450ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cart-item__thumb {
@@ -115,6 +121,20 @@
 }
 .cart-item__remove:hover {
   color: var(--text);
+}
+
+/* Chosen size, colour... a quiet line under the name */
+.cart-item__variant {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .cart-item__meta {
