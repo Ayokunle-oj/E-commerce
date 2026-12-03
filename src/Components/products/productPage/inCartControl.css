@@ -1,0 +1,43 @@
+/* Uses only variables from roots.css. Declares none. */
+
+.in-cart-control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.in-cart-control__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.in-cart-control__step:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.in-cart-control__qty {
+  min-width: 2.25rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* In the sticky bar on phones it sits where the price was, so it is a little smaller */
+.sticky-purchase .in-cart-control__step {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.sticky-purchase .in-cart-control__qty {
+  min-width: 1.75rem;
+}

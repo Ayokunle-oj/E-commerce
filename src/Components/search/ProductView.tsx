@@ -199,6 +199,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
             purchase={purchase}
             actions={actions}
             canBuy={canBuy}
+            name={product.name}
           />
 
           <DeliveryInfo delivery={extras.delivery} />
@@ -238,6 +239,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
         purchase={purchase}
         actions={actions}
         canBuy={canBuy}
+        name={product.name}
       />
     </div>
   );

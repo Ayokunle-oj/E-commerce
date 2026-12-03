@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import { Check, Minus, Plus, Trash2 } from "lucide-react";
 import type { Product } from "../../types/product";
 import { useCart } from "../../context/useCart";
@@ -16,8 +17,9 @@ interface AddToCartControlProps {
 function AddToCartControl({ product }: AddToCartControlProps) {
   const { items, addToCart, setQuantity, deleteItem } = useCart();
   const { requireAuth } = useAuth();
+  const navigate = useNavigate();
   const quantity = items.find((i) => i.lineId === product.id)?.quantity ?? 0;
-  const { id, name, stock } = product;
+  const { id, name, stock, hasVariants } = product;
 
   const addRef = useRef<HTMLButtonElement>(null);
   const minusRef = useRef<HTMLButtonElement>(null);
@@ -53,6 +55,23 @@ function AddToCartControl({ product }: AddToCartControlProps) {
     } else {
       setQuantity(id, quantity - 1);
     }
+  }
+
+  // A product with options (size, colour...) cannot be added from here: its page opens so the
+  // buyer can choose first
+  if (hasVariants) {
+    return (
+      <div className="add-to-cart">
+        <button
+          type="button"
+          className="add-to-cart__button"
+          disabled={stock <= 0}
+          onClick={() => navigate(`/product/${id}`)}
+        >
+          {stock <= 0 ? "Sold out" : "To cart"}
+        </button>
+      </div>
+    );
   }
 
   return (

@@ -5,7 +5,12 @@ import {
   useReducer,
   type ReactNode,
 } from "react";
-import { makeCartLine, makeLineId, type CartLine, type CartVariantInfo } from "../types/cart";
+import {
+  makeCartLine,
+  makeLineId,
+  type CartLine,
+  type CartVariantInfo,
+} from "../types/cart";
 import type { Product } from "../types/product";
 import { useAuth } from "../auth/authContext";
 import { products } from "../Components/products/products";
@@ -25,7 +30,12 @@ interface State {
 }
 
 type Action =
-  | { type: "add"; product: Product; variant?: CartVariantInfo; quantity: number }
+  | {
+      type: "add";
+      product: Product;
+      variant?: CartVariantInfo;
+      quantity: number;
+    }
   | { type: "setQty"; lineId: string; quantity: number }
   | { type: "remove"; lineId: string }
   | { type: "delete"; lineId: string }
@@ -40,6 +50,8 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "add": {
       const { product, variant, quantity } = action;
+      // A product with options is only added with an option chosen, never as a plain line
+      if (product.hasVariants && !variant) return state;
       const lineId = makeLineId(product.id, variant?.id);
       const stock = variant ? variant.stock : product.stock;
       if (stock <= 0) return state;
@@ -133,7 +145,7 @@ function reducer(state: State, action: Action): State {
 
     case "moveToCart": {
       const product = state.wishlist.find((w) => w.id === action.id);
-      if (!product || product.stock <= 0) return state;
+      if (!product || product.stock <= 0 || product.hasVariants) return state;
       const lineId = makeLineId(product.id);
       const existing = state.items.find((i) => i.lineId === lineId);
       const items = existing
@@ -268,10 +280,7 @@ function CartStateProvider({
     [send],
   );
   const undo = useCallback(() => send({ type: "undo" }), [send]);
-  const dismissUndo = useCallback(
-    () => send({ type: "dismissUndo" }),
-    [send],
-  );
+  const dismissUndo = useCallback(() => send({ type: "dismissUndo" }), [send]);
 
   const { items, wishlist, last } = state;
 

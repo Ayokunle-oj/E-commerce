@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ShieldCheck, Trash2 } from "lucide-react";
 import type { Product } from "../../types/product";
 import { formatNaira } from "../../Pages/cart/cartUtils";
@@ -12,6 +12,7 @@ interface WishlistItemProps {
 }
 
 function WishlistItem({ product, onMoveToCart, onRemove }: WishlistItemProps) {
+  const navigate = useNavigate();
   const { id, name, price, oldPrice, stock, verified, image } = product;
   const soldOut = stock <= 0;
   const wasPrice =
@@ -53,9 +54,9 @@ function WishlistItem({ product, onMoveToCart, onRemove }: WishlistItemProps) {
           type="button"
           className="wishlist-item__move"
           disabled={soldOut}
-          onClick={() => onMoveToCart(id)}
+          onClick={() => (product.hasVariants ? navigate(`/product/${id}`) : onMoveToCart(id))}
         >
-          {soldOut ? "Sold out" : "Move to cart"}
+          {soldOut ? "Sold out" : product.hasVariants ? "Select options" : "Move to cart"}
         </button>
         <button
           type="button"

@@ -19,6 +19,12 @@ const COMMIT_DELAY = 180; // ms, lets the row finish sliding out
 const LOW_STOCK_LIMIT = 5;
 const PHONE_WIDTH = "(max-width: 767px)";
 
+// A line with a variant opens that exact variant on the product page
+const productHref = (item: { id: string; variantId?: string }) =>
+  item.variantId
+    ? `/product/${item.id}?variant=${encodeURIComponent(item.variantId)}`
+    : `/product/${item.id}`;
+
 interface CartItemProps {
   item: CartLine;
   playHint?: boolean;
@@ -188,7 +194,7 @@ function CartItem({
       >
         <Link
           className="cart-item__thumb"
-          to={`/product/${item.id}`}
+          to={productHref(item)}
           tabIndex={-1}
           aria-hidden="true"
           draggable={false}
@@ -201,7 +207,7 @@ function CartItem({
             <h3 className="cart-item__heading">
               <Link
                 className="cart-item__name"
-                to={`/product/${item.id}`}
+                to={productHref(item)}
                 draggable={false}
               >
                 {item.name}

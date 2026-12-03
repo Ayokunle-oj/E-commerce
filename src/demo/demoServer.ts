@@ -384,6 +384,8 @@ export const demoServer = {
       const product = byId.get(line.productId);
       if (!product) return [];
       if (!line.variantId) {
+        // A product with options needs an option; a plain line for it is left over from an old bug
+        if (product.hasVariants) return [];
         return product.stock > 0
           ? [makeCartLine(product, line.quantity, line.addedBy)]
           : [];
