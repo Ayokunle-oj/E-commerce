@@ -3,15 +3,26 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { BRAND_NAME } from "../../data/brand";
 import { useAuth } from "../../auth/authContext";
 import { returnPathFrom } from "../../auth/returnPath";
+import { sendCode, verifyCode, type CodeChannel } from "../../auth/codeService";
+import OtpVerify from "../../Components/otp/OtpVerify";
+import ChannelChoice from "../../Components/otp/ChannelChoice";
 import AuthShell from "./AuthShell";
 import { AuthField, PasswordField, SocialButtons } from "./AuthField";
 import {
-  checkEmail, checkNamePart, checkPassword, checkPhone, normalizeEmail, passwordStrength,
+  checkEmail, checkNamePart, checkPassword, checkPhone, normalizeEmail, normalizePhone, passwordStrength,
 } from "./authValidation";
 
 interface SignupProps {
   onGoogle?: () => void;
   onApple?: () => void;
+}
+
+// What was typed, kept while the customer enters the code.
+interface Pending {
+  values: { fullName: string; email: string; phone?: string; password: string };
+  channel: CodeChannel;
+  target: string;
+  first: { cooldownSec: number; demoCode?: string };
 }
 
 type Field = "firstName" | "lastName" | "email" | "phone" | "password" | "confirm" | "terms";
@@ -31,11 +42,16 @@ export default function Signup({ onGoogle, onApple }: SignupProps) {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [wantsSms, setWantsSms] = useState(false);
+  const [verifying, setVerifying] = useState<Pending | null>(null);
   const busy = useRef(false);
 
   // Signed in (including right after creating the account): go back to where the customer came from.
-  if (user && !sentTo) return <Navigate to={returnPathFrom(state)} replace />;
+  if (user) return <Navigate to={returnPathFrom(state)} replace />;
+
+  // The code goes to the phone only if the customer chose that and typed a usable number.
+  const phoneTarget = normalizePhone(phone);
+  const channel: CodeChannel = wantsSms && phoneTarget ? "sms" : "email";
 
   const clear = (f: Field) => setErrors((c) => ({ ...c, [f]: undefined }));
   const strength = passwordStrength(password);
@@ -61,20 +77,20 @@ export default function Signup({ onGoogle, onApple }: SignupProps) {
     busy.current = true;
     setPending(true);
     try {
-      const result = await signUp({
-        fullName,
-        email: normalizeEmail(email),
-        phone: phone.trim() || undefined,
-        password,
-      });
-      if (!result.ok) {
-        setFormError(result.message);
-      } else if (result.needsVerification) {
-        setSentTo(normalizeEmail(email));
-        setPassword("");
-        setConfirm("");
+      // Nothing is created yet. First prove the email or phone number is theirs.
+      const cleanEmail = normalizeEmail(email);
+      const target = channel === "sms" && phoneTarget ? phoneTarget : cleanEmail;
+      const sent = await sendCode({ purpose: "signup", channel, target });
+      if (!sent.ok) {
+        setFormError(sent.message);
+        return;
       }
-      // Otherwise the customer is now signed in and the redirect above takes over.
+      setVerifying({
+        values: { fullName, email: cleanEmail, phone: phone.trim() || undefined, password },
+        channel,
+        target,
+        first: { cooldownSec: sent.cooldownSec, demoCode: sent.demoCode },
+      });
     } catch {
       setFormError("We couldn't connect right now. Check your internet connection and try again.");
     } finally {
@@ -83,13 +99,30 @@ export default function Signup({ onGoogle, onApple }: SignupProps) {
     }
   }
 
-  if (sentTo) {
+  if (verifying) {
+    const { values, channel: via, target } = verifying;
     return (
-      <AuthShell title="Check your email">
-        <p className="auth-lead">
-          We've sent a message to <strong>{sentTo}</strong>. Follow the link inside to verify your email address.
-        </p>
-        <Link to="/login" state={state} className="auth-btn auth-btn--primary">Continue to log in</Link>
+      <AuthShell title={via === "email" ? "Verify your email" : "Verify your number"} subtitle="One quick step to finish your account.">
+        <OtpVerify
+          channel={via}
+          destination={target}
+          firstSend={verifying.first}
+          send={() => sendCode({ purpose: "signup", channel: via, target })}
+          verify={(code) => verifyCode({ purpose: "signup", target }, code)}
+          onVerified={async (token) => {
+            // The code was right. Create the account, which also logs the customer in.
+            const result = await signUp({ ...values, verifyToken: token });
+            if (!result.ok) {
+              setVerifying(null);
+              setFormError(result.message);
+              return { ok: false, message: result.message };
+            }
+            return { ok: true };
+          }}
+          onChangeDestination={() => setVerifying(null)}
+          changeLabel="Go back and change my details"
+          successText="Verified. Creating your account…"
+        />
       </AuthShell>
     );
   }
@@ -113,6 +146,8 @@ export default function Signup({ onGoogle, onApple }: SignupProps) {
         <AuthField label="Phone number (optional)" type="tel" inputMode="tel" autoComplete="tel" value={phone} maxLength={24}
           hint="You can add or change this later in your account."
           onChange={(v) => { setPhone(v); clear("phone"); }} error={errors.phone} />
+
+        <ChannelChoice value={channel} onChange={(c) => setWantsSms(c === "sms")} smsEnabled={phoneTarget !== null} />
 
         <PasswordField label="Password" autoComplete="new-password" value={password}
           onChange={(v) => { setPassword(v); clear("password"); }} error={errors.password}>

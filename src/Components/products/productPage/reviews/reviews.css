@@ -354,6 +354,13 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+@supports not selector(:has(*)) {
+  .star-input__star:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+}
 .star-input__icon {
   color: var(--border);
 }
@@ -457,6 +464,12 @@
 .review-form__add:has(.review-form__file:focus-visible) {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+@supports not selector(:has(*)) {
+  .review-form__add:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 .review-form__file {
   position: absolute;

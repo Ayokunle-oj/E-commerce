@@ -16,6 +16,7 @@ import NotFound from "./Components/errorBoundary/NotFound";
 import { AccountProvider } from "./Pages/profile/AccountProvider";
 import Login from "./Pages/login/Login";
 import Signup from "./Pages/login/Signup";
+import ForgotPassword from "./Pages/login/ForgotPassword";
 import RequireAuth from "./Components/auth/RequireAuth";
 import { useAuth } from "./auth/authContext";
 import { useCart } from "./context/useCart";
@@ -33,6 +34,9 @@ const Home = lazyWithRetry(() => import("./Pages/home/Home"));
 const Cart = lazyWithRetry(() => import("./Pages/cart/Cart"));
 const Wishlist = lazyWithRetry(() => import("./Pages/wishlist/Wishlist"));
 const Categories = lazyWithRetry(() => import("./Pages/categories/Categories"));
+const SearchResults = lazyWithRetry(
+  () => import("./Pages/search/SearchResults"),
+);
 
 // The product page loads only when someone opens a product.
 // If the file fails to load, the page reloads once before showing the error screen.
@@ -108,6 +112,8 @@ function App() {
               />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+
               <Route
                 path="/categories"
                 element={
@@ -180,7 +186,11 @@ function App() {
               />
               <Route
                 path="/search"
-                element={<Placeholder title="Search results" />}
+                element={
+                  <RouteBoundary skeleton={<CategoriesRouteSkeleton />}>
+                    <SearchResults />
+                  </RouteBoundary>
+                }
               />
               <Route path="*" element={<NotFound />} />
             </Routes>

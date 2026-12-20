@@ -34,9 +34,16 @@ function ProductPage() {
     );
   }
 
-  const inCartVariantId = items.findLast(
-    (i) => i.id === product.id && i.variantId !== undefined,
-  )?.variantId;
+  // The variant most recently added to the cart. A plain loop, because findLast
+  // crashes on older phones (Chrome before 97, Safari before 15.4).
+  let inCartVariantId: string | undefined;
+  for (let n = items.length - 1; n >= 0; n -= 1) {
+    const line = items[n];
+    if (line.id === product.id && line.variantId !== undefined) {
+      inCartVariantId = line.variantId;
+      break;
+    }
+  }
 
   return (
     <ProductView

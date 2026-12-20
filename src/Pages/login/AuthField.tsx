@@ -21,7 +21,7 @@ export function AuthField({ label, value, onChange, error, hint, trailing, child
         <input
           {...rest}
           id={id}
-          className="auth-field__input"
+          className={`auth-field__input${trailing ? " auth-field__input--padded" : ""}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={error ? true : undefined}

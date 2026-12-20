@@ -33,6 +33,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true, needsVerification: result.needsVerification };
   }, []);
 
+  const signInWithToken = useCallback<AuthContextValue["signInWithToken"]>(async (token) => {
+    const result = await demoServer.signInWithToken(token, true);
+    if (!result.ok) return result;
+    setUser(result.user);
+    setPromptReason(null);
+    return { ok: true };
+  }, []);
+
+  const resetPassword = useCallback<AuthContextValue["resetPassword"]>(async (token, newPassword) => {
+    const result = await demoServer.resetPassword(token, newPassword);
+    if (!result.ok) return result;
+    setUser(result.user);
+    setPromptReason(null);
+    return { ok: true };
+  }, []);
+
   const signOut = useCallback(() => {
     demoServer.signOut();
     setUser(null);
@@ -52,8 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, signIn, signUp, signOut, updateUser, requireAuth }),
-    [user, signIn, signUp, signOut, updateUser, requireAuth],
+    () => ({
+      user, signIn, signUp, signInWithToken, resetPassword, signOut, updateUser, requireAuth,
+    }),
+    [user, signIn, signUp, signInWithToken, resetPassword, signOut, updateUser, requireAuth],
   );
 
   return (

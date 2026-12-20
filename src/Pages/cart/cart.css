@@ -150,6 +150,9 @@
   /* With only a few items, push the bar down to the bottom of the screen */
   .cart-page {
     min-height: calc(
+      100vh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    ); /* fallback for older browsers */
+    min-height: calc(
       100dvh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
     );
   }

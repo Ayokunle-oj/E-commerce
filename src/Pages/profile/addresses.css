@@ -145,7 +145,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.label-chip:has(input:checked) {
+.label-chip--checked {
   border-color: var(--primary);
   background: var(--primary-tint);
   color: var(--primary-text);
@@ -157,6 +157,17 @@
 .label-chip:has(input:disabled) {
   opacity: 0.6;
   cursor: not-allowed;
+}
+/* Older browsers without :has(). Each rule stays on its own, so one that fails cannot drop the rest. */
+.address-form__labels:disabled .label-chip {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@supports not selector(:has(*)) {
+  .label-chip:focus-within {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 .address-form__grid {

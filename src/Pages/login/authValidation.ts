@@ -14,6 +14,35 @@ export function checkEmail(raw: string): string | null {
   return null;
 }
 
+/**
+ * Phone number in one form (+234...), so the same number always matches, however it was typed.
+ * A number with no country code is accepted only if it is a Nigerian one (0803... or 234803...).
+ * Returns null when it is not a usable number.
+ */
+export function normalizePhone(raw: string): string | null {
+  const v = raw.trim().replace(/[\s().-]/g, "");
+  if (!/^\+?\d{7,15}$/.test(v)) return null;
+  if (v.startsWith("+")) return v;
+  if (/^0\d{10}$/.test(v)) return `+234${v.slice(1)}`;
+  if (/^234\d{10}$/.test(v)) return `+${v}`;
+  return null;
+}
+
+export type Identifier = { kind: "email" | "phone"; value: string };
+
+/** One box for "email or phone number". Tells which it is, and cleans it up. */
+export function readIdentifier(raw: string): { ok: true; id: Identifier } | { ok: false; message: string } {
+  const v = raw.trim();
+  if (!v) return { ok: false, message: "Enter your email address or phone number." };
+  if (v.includes("@")) {
+    const problem = checkEmail(v);
+    return problem ? { ok: false, message: problem } : { ok: true, id: { kind: "email", value: normalizeEmail(v) } };
+  }
+  const phone = normalizePhone(v);
+  if (!phone) return { ok: false, message: "Enter a valid email address, or a phone number like 0803 123 4567." };
+  return { ok: true, id: { kind: "phone", value: phone } };
+}
+
 export function checkName(raw: string): string | null {
   const v = raw.normalize("NFC").replace(/\s+/g, " ").trim();
   if (!v) return "Enter your full name.";

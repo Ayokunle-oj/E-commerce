@@ -26,6 +26,13 @@ import { getVariationConfig } from "../data/productVariations";
 import { toCartVariant } from "../data/variantUtils";
 import type { AuthUser, SignInValues, SignUpValues } from "../auth/authContext";
 import type {
+  CodePurpose,
+  CodeTarget,
+  SendCodeResult,
+  VerifyCodeResult,
+} from "../auth/codeService";
+import { normalizePhone } from "../Pages/login/authValidation";
+import type {
   Address,
   AddressValues,
   Profile,
@@ -105,6 +112,54 @@ type ServiceResult =
   | { ok: true; user: AuthUser | null; needsVerification?: boolean }
   | { ok: false; message: string };
 
+// ── One-time codes ───────────────────────────────────────────────────────────
+// Kept in memory only (a page refresh forgets them), like a real server's short-lived store.
+const CODE_TTL_MS = 5 * 60_000; // a code works for 5 minutes
+const CODE_RESEND_MS = 30_000; // and a new one can be asked for every 30 seconds
+const CODE_MAX_TRIES = 5; // wrong guesses before the code is thrown away
+const TOKEN_TTL_MS = 10 * 60_000; // time to finish after the code was accepted
+
+/**
+ * DEMO ONLY: hand the code back to the page so it can fill the boxes by itself, as the phone's
+ * autofill would. A real server returns nothing here. Set this to false to see it without.
+ */
+const DEMO_RETURNS_CODE = true;
+
+const CODE_NETWORK_ERROR = "We couldn't connect right now. Check your internet connection and try again.";
+
+interface PendingCode {
+  code: string | null; // null: the account does not exist, so nothing was "sent" (see sendCode)
+  expires: number;
+  tries: number;
+  sentAt: number;
+}
+interface VerifiedToken {
+  purpose: CodePurpose;
+  target: string;
+  expires: number;
+}
+const pendingCodes = new Map<string, PendingCode>();
+const verifiedTokens = new Map<string, VerifiedToken>();
+
+// Six digits, picked without bias.
+function newCode(): string {
+  const buf = new Uint32Array(1);
+  let n: number;
+  do {
+    crypto.getRandomValues(buf);
+    n = buf[0];
+  } while (n >= 4_000_000_000);
+  return String(n % 1_000_000).padStart(6, "0");
+}
+
+// One token, one use. Returns who it was issued for, or null if it is wrong, used or old.
+function takeToken(token: string, purpose: CodePurpose): VerifiedToken | null {
+  const found = verifiedTokens.get(token);
+  verifiedTokens.delete(token);
+  if (!found || found.purpose !== purpose || Date.now() > found.expires) return null;
+  return found;
+}
+
 // ── Small helpers ────────────────────────────────────────────────────────────
 const STORAGE_BLOCKED =
   "Your browser is blocking storage, so we can't keep you signed in. Turn off private browsing or allow site data and try again.";
@@ -179,6 +234,9 @@ async function openDb(): Promise<Db> {
   writeDb(db);
   return db;
 }
+
+const accountFor = (db: Db, target: string) =>
+  db.accounts.find((a) => a.email === target || (a.phone && normalizePhone(a.phone) === target));
 
 function toUser(account: StoredAccount): AuthUser {
   const { id, fullName, email, phone, avatarUrl, createdAt } = account;
@@ -262,9 +320,108 @@ export const demoServer = {
     }
   },
 
-  async signUp({ fullName, email, phone, password }: SignUpValues): Promise<ServiceResult> {
+  // ── One-time codes (sign up, log in, reset password) ───────────────────────
+  /**
+   * Send a 6-digit code to the customer's email or phone. Nothing is really sent from here.
+   * For log in and reset, the answer is the same whether or not the account exists, so the page
+   * cannot be used to find out who is registered. Sign up must say if the address is taken.
+   */
+  async sendCode({ purpose, target }: CodeTarget): Promise<SendCodeResult> {
     try {
       await request();
+      const db = await openDb();
+      const key = `${purpose}:${target}`;
+      const now = Date.now();
+      const previous = pendingCodes.get(key);
+      if (previous && now - previous.sentAt < CODE_RESEND_MS) {
+        const wait = Math.ceil((CODE_RESEND_MS - (now - previous.sentAt)) / 1000);
+        return { ok: false, message: `Please wait ${wait} seconds before asking for another code.` };
+      }
+      const account = accountFor(db, target);
+      if (purpose === "signup" && account) {
+        return { ok: false, message: "An account with this email or phone number already exists. Try logging in instead." };
+      }
+      const real = purpose === "signup" || account !== undefined;
+      const code = real ? newCode() : null;
+      pendingCodes.set(key, { code, expires: now + CODE_TTL_MS, tries: 0, sentAt: now });
+      return {
+        ok: true,
+        cooldownSec: CODE_RESEND_MS / 1000,
+        demoCode: DEMO_RETURNS_CODE && code ? code : undefined,
+      };
+    } catch {
+      return { ok: false, message: CODE_NETWORK_ERROR };
+    }
+  },
+
+  /** Check the code. If it is right, returns a one-use token to finish the sign up, log in or reset. */
+  async verifyCode({ purpose, target, code }: Pick<CodeTarget, "purpose" | "target"> & { code: string }): Promise<VerifyCodeResult> {
+    try {
+      await request();
+      const key = `${purpose}:${target}`;
+      const pending = pendingCodes.get(key);
+      const wrong = { ok: false as const, message: "That code isn't right, or it has expired. Check it and try again." };
+      if (!pending || pending.code === null || Date.now() > pending.expires) return wrong;
+      pending.tries += 1;
+      if (pending.code !== code) {
+        if (pending.tries >= CODE_MAX_TRIES) {
+          pendingCodes.delete(key);
+          return { ok: false, message: "Too many wrong tries. Ask for a new code." };
+        }
+        return wrong;
+      }
+      pendingCodes.delete(key);
+      const token = randomHex(16);
+      verifiedTokens.set(token, { purpose, target, expires: Date.now() + TOKEN_TTL_MS });
+      return { ok: true, token };
+    } catch {
+      return { ok: false, message: CODE_NETWORK_ERROR };
+    }
+  },
+
+  /** Log in with the token from a right code (no password). */
+  async signInWithToken(token: string, remember: boolean): Promise<ServiceResult> {
+    try {
+      await request();
+      const found = takeToken(token, "login");
+      if (!found) return { ok: false, message: "Your code has expired. Please start again." };
+      const db = await openDb();
+      const account = accountFor(db, found.target);
+      if (!account) return { ok: false, message: "Your code has expired. Please start again." };
+      setSession(account.id, remember);
+      return { ok: true, user: toUser(account) };
+    } catch {
+      return { ok: false, message: CODE_NETWORK_ERROR };
+    }
+  },
+
+  /** Save a new password using the token from a right code, then log the customer in. */
+  async resetPassword(token: string, newPassword: string): Promise<ServiceResult> {
+    try {
+      await request();
+      const found = takeToken(token, "reset");
+      if (!found) return { ok: false, message: "That took too long and the code expired. Please start again." };
+      const db = await openDb();
+      const account = accountFor(db, found.target);
+      if (!account) return { ok: false, message: "That took too long and the code expired. Please start again." };
+      const salt = randomHex(16);
+      const updated: StoredAccount = { ...account, salt, passwordHash: await hashPassword(newPassword, salt) };
+      writeDb({ ...db, accounts: db.accounts.map((a) => (a.id === account.id ? updated : a)) });
+      setSession(updated.id, true);
+      return { ok: true, user: toUser(updated) };
+    } catch {
+      return { ok: false, message: CODE_NETWORK_ERROR };
+    }
+  },
+
+  async signUp({ fullName, email, phone, password, verifyToken }: SignUpValues): Promise<ServiceResult> {
+    try {
+      await request();
+      // The customer must have entered a right code sent to this email or phone number.
+      const verified = takeToken(verifyToken, "signup");
+      if (!verified || (verified.target !== email && verified.target !== (phone ? normalizePhone(phone) : null))) {
+        return { ok: false, message: "Your verification expired. Please start again." };
+      }
       const db = await openDb();
       // Demo behaviour. With a real backend, show the same "check your email" result
       // whether or not the address already exists.

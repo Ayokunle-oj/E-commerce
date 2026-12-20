@@ -6,9 +6,19 @@ main:has(> .auth-page) {
   padding-bottom: 0;
 }
 
+/* Older browsers without :has(): the rule above cannot apply, so pull the page over main's bottom nav gap. */
+@supports not selector(:has(*)) {
+  @media (max-width: 767px) {
+    .auth-page {
+      margin-bottom: calc(-1 * (var(--bottom-nav-height) + env(safe-area-inset-bottom)));
+    }
+  }
+}
+
 .auth-page {
   display: flex;
   justify-content: center;
+  min-height: 100vh; /* fallback for older browsers */
   min-height: 100dvh;
   background: var(--primary);
   color: var(--text);
@@ -138,6 +148,7 @@ main:has(> .auth-page) {
   .auth-card {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 100vh; /* fallback for older browsers */
     min-height: 100dvh;
   }
   .auth-banner {
@@ -241,7 +252,7 @@ main:has(> .auth-page) {
 .auth-field--error .auth-field__input {
   border-color: var(--error);
 }
-.auth-field__control:has(.auth-field__toggle) .auth-field__input {
+.auth-field__input--padded {
   padding-right: 3.25rem;
 }
 .auth-field__input:-webkit-autofill,
@@ -292,6 +303,14 @@ main:has(> .auth-page) {
 }
 .auth-link:hover {
   text-decoration-thickness: 2px;
+}
+.auth-link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 .auth-row {
   display: flex;

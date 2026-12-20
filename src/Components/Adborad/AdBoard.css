@@ -246,6 +246,11 @@
 .ad-board:has(:focus-visible) .ad-board__fill {
   animation-play-state: paused;
 }
+@supports not selector(:has(*)) {
+  .ad-board:focus-within .ad-board__fill {
+    animation-play-state: paused;
+  }
+}
 
 /* ---------- Controls ---------- */
 .ad-board__controls {

@@ -23,6 +23,8 @@ export interface SignUpValues {
   email: string;
   phone?: string;
   password: string;
+  /** Proof that the customer entered the right code (from verifyCode). Required. */
+  verifyToken: string;
 }
 
 export interface AuthContextValue {
@@ -30,6 +32,10 @@ export interface AuthContextValue {
   user: AuthUser | null;
   signIn: (values: SignInValues) => Promise<AuthResult>;
   signUp: (values: SignUpValues) => Promise<AuthResult>;
+  /** Log in after the customer entered the right code (the token comes from verifyCode). */
+  signInWithToken: (token: string) => Promise<AuthResult>;
+  /** Set a new password after the customer entered the right code, and log them in. */
+  resetPassword: (token: string, newPassword: string) => Promise<AuthResult>;
   signOut: () => void;
   /** Keeps the name and photo in the navs up to date after the customer edits their profile. */
   updateUser: (

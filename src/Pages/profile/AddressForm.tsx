@@ -232,7 +232,10 @@ function AddressFields({
           {ADDRESS_LABELS.map((label) => {
             const Icon = LABEL_ICONS[label];
             return (
-              <label className="label-chip" key={label}>
+              <label
+                className={`label-chip${values.label === label ? " label-chip--checked" : ""}`}
+                key={label}
+              >
                 <input
                   type="radio"
                   name="label"

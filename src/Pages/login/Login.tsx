@@ -4,6 +4,7 @@ import { BRAND_NAME } from "../../data/brand";
 import { useAuth } from "../../auth/authContext";
 import { returnPathFrom } from "../../auth/returnPath";
 import AuthShell from "./AuthShell";
+import CodeLoginForm from "./CodeLoginForm";
 import { AuthField, PasswordField, SocialButtons } from "./AuthField";
 import { checkEmail, normalizeEmail } from "./authValidation";
 
@@ -21,10 +22,16 @@ export default function Login({ onGoogle, onApple }: LoginProps) {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [usePassword, setUsePassword] = useState(false);
   const busy = useRef(false);
 
   // Already signed in, or just signed in: go back to where the customer came from.
   if (user) return <Navigate to={returnPathFrom(state)} replace />;
+
+  // The default way in: a code sent to an email or phone number.
+  if (!usePassword) {
+    return <CodeLoginForm state={state} onUsePassword={() => setUsePassword(true)} onGoogle={onGoogle} onApple={onApple} />;
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -77,13 +84,18 @@ export default function Login({ onGoogle, onApple }: LoginProps) {
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             Remember me
           </label>
-          <Link to="/forgot-password" className="auth-link">Forgot password?</Link>
+          <Link to="/forgot-password" state={state} className="auth-link">Forgot password?</Link>
         </div>
         <button type="submit" className="auth-btn auth-btn--primary" disabled={pending} aria-busy={pending || undefined}>
           {pending ? "Logging in…" : "Log in"}
         </button>
       </form>
 
+      <p className="auth-switch">
+        <button type="button" className="auth-link auth-link--button" onClick={() => setUsePassword(false)}>
+          Log in with a code instead
+        </button>
+      </p>
       <p className="auth-switch">
         New to {BRAND_NAME}? <Link to="/signup" state={state} className="auth-link">Create an account</Link>
       </p>
