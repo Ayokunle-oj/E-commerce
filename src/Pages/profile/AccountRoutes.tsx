@@ -7,10 +7,14 @@ import PageHeader from "./PageHeader";
 import EmptyState from "../../Components/Ui/EmptyState";
 import { ButtonLink } from "../../Components/Ui/Button";
 import ComingSoon from "./ComingSoon";
+import Orders from "../delivery/Orders";
+import { lazyWithRetry } from "../../Components/errorBoundary/lazyWithRetry";
+import TrackOrder from "../delivery/TrackOrder";
+
+// The receipt page (barcode + PDF tools) only loads when someone opens a receipt.
+const ReceiptPage = lazyWithRetry(() => import("../delivery/ReceiptPage"));
 
 const COMING_SOON = [
-  { path: "orders", title: "Orders" },
-  { path: "delivery", title: "Delivery" },
   { path: "coupons", title: "Coupons" },
   { path: "planner", title: "Smart Planner" },
   { path: "reviews", title: "Reviews" },
@@ -40,6 +44,10 @@ function AccountRoutes() {
         <Route index element={<Overview />} />
         <Route path="profile" element={<Profile />} />
         <Route path="addresses" element={<Addresses />} />
+        <Route path="orders" element={<Orders />} />
+        <Route path="orders/:orderId" element={<TrackOrder />} />
+        <Route path="orders/:orderId/receipt" element={<ReceiptPage />} />
+        <Route path="delivery" element={<Orders />} />
         {COMING_SOON.map(({ path, title }) => (
           <Route
             key={path}

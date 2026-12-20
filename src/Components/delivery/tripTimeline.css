@@ -1,0 +1,72 @@
+/* Uses only variables from roots.css. Declares none. */
+.trip-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trip-timeline__row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+.trip-timeline__row:last-child {
+  padding-bottom: 0;
+}
+.trip-timeline__row:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: -0.25rem;
+  left: 0.4375rem;
+  width: 2px;
+  background: var(--primary);
+}
+.trip-timeline__row--todo:not(:last-child)::before {
+  background: var(--border);
+}
+.trip-timeline__dot {
+  position: relative;
+  flex: none;
+  width: 0.9375rem;
+  height: 0.9375rem;
+  margin-top: 0.1875rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+.trip-timeline__row--todo .trip-timeline__dot {
+  border-color: var(--border);
+  background: var(--surface);
+}
+.trip-timeline__text {
+  flex: 1;
+  min-width: 0;
+}
+.trip-timeline__title,
+.trip-timeline__place {
+  margin: 0;
+}
+.trip-timeline__title {
+  font-weight: 600;
+}
+.trip-timeline__row--todo .trip-timeline__title {
+  color: var(--text-muted);
+}
+.trip-timeline__place {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.trip-timeline__time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.trip-timeline__time span {
+  color: var(--text-muted);
+  font-weight: 400;
+}

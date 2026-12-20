@@ -1,0 +1,32 @@
+/* Uses only variables from roots.css. Declares none. */
+.order-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order-items__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.order-items__text {
+  min-width: 0;
+}
+.order-items__name,
+.order-items__meta {
+  margin: 0;
+}
+.order-items__name {
+  font-weight: 600;
+}
+.order-items__meta {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.order-items__price {
+  font-weight: 600;
+  white-space: nowrap;
+}

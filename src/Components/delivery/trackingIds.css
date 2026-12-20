@@ -1,0 +1,15 @@
+/* Uses only variables from roots.css. Declares none. */
+.tracking-ids {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+@media (min-width: 40rem) {
+  .tracking-ids {
+    flex-direction: row;
+    gap: var(--space-5);
+  }
+  .tracking-ids > * {
+    flex: 1;
+  }
+}

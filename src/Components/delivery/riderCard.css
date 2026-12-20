@@ -1,0 +1,37 @@
+/* Uses only variables from roots.css. Declares none. */
+.rider-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.rider-card__avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+.rider-card__text {
+  flex: 1;
+  min-width: 0;
+}
+.rider-card__name,
+.rider-card__role {
+  margin: 0;
+}
+.rider-card__name {
+  font-weight: 600;
+}
+.rider-card__role {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

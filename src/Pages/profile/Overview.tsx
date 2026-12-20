@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Heart,
   MapPin,
-  Package,
   Pencil,
   ShieldCheck,
 } from "lucide-react";
@@ -18,6 +17,7 @@ import { useAccount } from "./AccountContext";
 import { LABEL_ICONS } from "./addressLabels";
 import { addressLines, formatPhone } from "./nigeria";
 import AccountNav from "./AccountNav";
+import RecentOrders from "../../Components/delivery/RecentOrders";
 import PageHeader from "./PageHeader";
 import SignOutButton from "./SignOutButton";
 import "./overview.css";
@@ -75,19 +75,11 @@ function Overview() {
             <h2 className="overview-card__title" id="overview-orders">
               Recent orders
             </h2>
+            <Link className="overview-card__link" to="/account/orders">
+              View all <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </div>
-          <EmptyState
-            compact
-            icon={Package}
-            title="No orders yet"
-            actions={
-              <ButtonLink to="/" size="sm">
-                Start shopping
-              </ButtonLink>
-            }
-          >
-            When you place an order, you&rsquo;ll be able to track it here.
-          </EmptyState>
+          <RecentOrders />
         </section>
 
         <section className="overview-card" aria-labelledby="overview-address">
