@@ -49,6 +49,9 @@ export interface DemoDelivery {
   confirmed: boolean;
 }
 
+/** The pickup point, drop-off, route and rider the demo uses for new orders. Real orders get their own. */
+export const DEMO_LOGISTICS = { pickup: store, dropoff: hostel, route, rider };
+
 const common = {
   pickup: store,
   dropoff: hostel,

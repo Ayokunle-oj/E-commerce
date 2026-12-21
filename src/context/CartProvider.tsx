@@ -43,6 +43,7 @@ type Action =
   | { type: "unwishlist"; id: string }
   | { type: "toggleWishlist"; product: Product }
   | { type: "moveToCart"; id: string }
+  | { type: "clear" }
   | { type: "undo" }
   | { type: "dismissUndo" };
 
@@ -163,6 +164,9 @@ function reducer(state: State, action: Action): State {
       };
     }
 
+    case "clear":
+      return { ...state, items: [], last: null };
+
     case "undo": {
       const { last } = state;
       if (!last) return state;
@@ -279,6 +283,7 @@ function CartStateProvider({
     (id: string) => send({ type: "moveToCart", id }),
     [send],
   );
+  const clearCart = useCallback(() => send({ type: "clear" }), [send]);
   const undo = useCallback(() => send({ type: "undo" }), [send]);
   const dismissUndo = useCallback(() => send({ type: "dismissUndo" }), [send]);
 
@@ -296,6 +301,7 @@ function CartStateProvider({
       removeItem,
       deleteItem,
       moveToWishlist,
+      clearCart,
       removeFromWishlist,
       toggleWishlist,
       moveToCart,
@@ -311,6 +317,7 @@ function CartStateProvider({
       removeItem,
       deleteItem,
       moveToWishlist,
+      clearCart,
       removeFromWishlist,
       toggleWishlist,
       moveToCart,

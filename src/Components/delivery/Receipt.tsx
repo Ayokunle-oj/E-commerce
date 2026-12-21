@@ -53,7 +53,9 @@ function Receipt({ order, paidAt }: ReceiptProps) {
           <span className="receipt__chip" aria-hidden="true" />
           <div>
             <p className="receipt__method-name">{order.payment.brand}</p>
-            <p className="receipt__method-digits">•••• {order.payment.last4}</p>
+            {order.payment.last4 && (
+              <p className="receipt__method-digits">•••• {order.payment.last4}</p>
+            )}
           </div>
         </div>
 

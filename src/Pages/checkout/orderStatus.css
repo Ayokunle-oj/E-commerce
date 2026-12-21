@@ -1,0 +1,151 @@
+/* Uses only variables from roots.css. Declares none. */
+.order-status {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  width: min(100%, 30rem);
+  margin: 0 auto;
+  /* clear of the phone bottom bar, so "View receipt" is never hidden behind it */
+  padding: var(--space-5) var(--space-4) calc(var(--bottom-nav-height) + var(--space-6));
+}
+.order-status__art {
+  display: grid;
+  align-self: center;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  animation: order-status-pop 560ms var(--ease-out) both;
+}
+.order-status__bike {
+  animation: order-status-ride 2.4s ease-in-out infinite;
+}
+.order-status__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  text-align: center;
+}
+.order-status__subtitle {
+  margin: calc(var(--space-2) * -1) 0 var(--space-2);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.order-status__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.order-status__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--text-muted);
+}
+.order-status__item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.order-status__brand {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.order-status__name {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.order-status__price {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-status__summary {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.order-status__summary-title {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+}
+.order-status__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+}
+.order-status__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.order-status__rows dt {
+  flex: none;
+  color: var(--text-muted);
+}
+.order-status__rows dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  text-align: right;
+}
+
+.order-status__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.order-status__note {
+  margin: 0;
+  color: var(--success);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+@keyframes order-status-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes order-status-ride {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .order-status__art,
+  .order-status__bike {
+    animation: none;
+  }
+}

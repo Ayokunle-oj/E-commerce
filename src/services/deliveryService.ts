@@ -33,6 +33,78 @@ for (const d of DEMO_DELIVERIES) {
   if (d.confirmed) confirmed.add(d.order.id);
 }
 
+// ── New orders (demo) ───────────────────────────────────────────────────────
+// After a payment is confirmed the payment service calls registerPaidOrder. In the real app the
+// payment webhook creates the order row on the server and this function disappears.
+// The orders are kept in this browser so a page refresh does not lose them.
+const PAID_KEY = "fimba.demo.paidOrders";
+const PAID_MAX = 20;
+
+interface StoredPaid {
+  order: TrackedOrder;
+  orderedAt: string;
+}
+
+const looksLikeOrder = (o: unknown): o is TrackedOrder => {
+  if (typeof o !== "object" || o === null) return false;
+  const x = o as Partial<TrackedOrder>;
+  return (
+    typeof x.id === "string" &&
+    typeof x.trackingId === "string" &&
+    Array.isArray(x.items) &&
+    typeof x.address === "object" &&
+    x.address !== null &&
+    typeof x.payment === "object" &&
+    x.payment !== null
+  );
+};
+
+function readPaid(): StoredPaid[] {
+  try {
+    const raw = window.localStorage.getItem(PAID_KEY);
+    const list: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(list)) return [];
+    return list.filter(
+      (entry): entry is StoredPaid =>
+        typeof entry === "object" &&
+        entry !== null &&
+        typeof (entry as StoredPaid).orderedAt === "string" &&
+        looksLikeOrder((entry as StoredPaid).order),
+    );
+  } catch {
+    return [];
+  }
+}
+
+const asDelivery = ({ order, orderedAt }: StoredPaid): DemoDelivery => ({
+  order,
+  live: false,
+  baseStage: "ordered",
+  history: { ordered: orderedAt },
+  confirmed: false,
+});
+
+for (const entry of readPaid()) {
+  if (!DEMO_DELIVERIES.some((d) => d.order.id === entry.order.id))
+    DEMO_DELIVERIES.unshift(asDelivery(entry));
+}
+
+/** Adds a freshly paid order. The package starts at the "Ordered" stage. False if the id is taken. */
+export function registerPaidOrder(order: TrackedOrder): boolean {
+  if (DEMO_DELIVERIES.some((d) => d.order.id === order.id)) return false;
+  const entry: StoredPaid = { order, orderedAt: new Date().toISOString() };
+  DEMO_DELIVERIES.unshift(asDelivery(entry));
+  try {
+    window.localStorage.setItem(
+      PAID_KEY,
+      JSON.stringify([entry, ...readPaid()].slice(0, PAID_MAX)),
+    );
+  } catch {
+    /* storage can be unavailable; the order then lasts until the page is refreshed */
+  }
+  return true;
+}
+
 const later = <T>(value: T): Promise<T> =>
   new Promise((resolve) =>
     window.setTimeout(() => resolve(value), NETWORK_DELAY_MS),

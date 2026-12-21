@@ -56,6 +56,8 @@ export interface TrackedOrder {
   dropoff: Place;
   route: LatLng[]; // the road the rider will take, store to dropoff
   rider: Rider;
+  /** ISO time the delivery is expected by. Decided by the backend. Missing means not known yet. */
+  estimatedDelivery?: string;
 }
 
 /** What is true about the package right now. This is what the backend will send live. */

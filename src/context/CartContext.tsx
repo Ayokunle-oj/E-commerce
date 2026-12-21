@@ -25,6 +25,7 @@ export interface CartContextValue {
   removeItem: (lineId: string) => void; // from the cart page: leaves an undo toast
   deleteItem: (lineId: string) => void; // from product cards: removes quietly, no undo toast
   moveToWishlist: (lineId: string) => void;
+  clearCart: () => void; // after a confirmed payment: empties the cart (the wishlist stays)
   removeFromWishlist: (id: string) => void;
   toggleWishlist: (product: Product) => void; // heart on the product page
   moveToCart: (id: string) => void;

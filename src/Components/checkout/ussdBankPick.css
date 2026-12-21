@@ -1,0 +1,113 @@
+/* Uses only variables from roots.css. Declares none. */
+.ussd-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+.ussd-pick__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ussd-pick__back {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.ussd-pick__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+}
+.ussd-pick__text {
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.ussd-pick__error {
+  padding: var(--space-3);
+  border: 1px solid var(--error);
+  border-radius: var(--radius-md);
+  color: var(--error);
+}
+.ussd-pick__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--error);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ussd-pick__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ussd-pick__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.ussd-pick__bank {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ussd-pick__bank input {
+  accent-color: var(--primary);
+}
+.ussd-pick__bank--active {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+.ussd-pick__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ussd-pick__go,
+.ussd-pick__change {
+  min-height: 3rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ussd-pick__go {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.ussd-pick__go:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ussd-pick__change {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}

@@ -1,0 +1,56 @@
+/* Uses only variables from roots.css. Declares none. */
+.pay-copy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) 0;
+}
+.pay-copy-row + .pay-copy-row {
+  border-top: 1px solid var(--border);
+}
+.pay-copy-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pay-copy-row__label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.pay-copy-row__value {
+  overflow-wrap: anywhere;
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pay-copy-row__btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--primary-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.pay-copy-row__btn:hover {
+  background: var(--primary-tint);
+}
+.pay-copy-row__btn--done {
+  border-color: var(--success);
+  color: var(--success);
+}

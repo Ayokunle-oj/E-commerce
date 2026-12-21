@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  Link,
   Route,
   Routes,
   useLocation,
@@ -38,6 +37,11 @@ const SearchResults = lazyWithRetry(
   () => import("./Pages/search/SearchResults"),
 );
 
+// Checkout and the order screen load only when someone pays
+const Checkout = lazyWithRetry(() => import("./Pages/checkout/Checkout"));
+const OrderStatus = lazyWithRetry(() => import("./Pages/checkout/OrderStatus"));
+const RefundPolicy = lazyWithRetry(() => import("./Pages/policy/RefundPolicy"));
+
 // The product page loads only when someone opens a product.
 // If the file fails to load, the page reloads once before showing the error screen.
 const ProductPage = lazyWithRetry(
@@ -48,17 +52,6 @@ const ProductPage = lazyWithRetry(
 const AccountRoutes = lazyWithRetry(
   () => import("./Pages/profile/AccountRoutes"),
 );
-
-// Pages you have not built yet. Swap each one for the real page when it is ready.
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="app_placeholder">
-      <h1>{title}</h1>
-      <p>This page is coming soon.</p>
-      <Link to="/">Back to home</Link>
-    </div>
-  );
-}
 
 // Every new page opens at the top. Changing only ?cat= or ?q= does not scroll,
 // and going back (the browser back button) leaves the scroll position to the browser.
@@ -84,6 +77,7 @@ function App() {
     : null;
   // The login and sign-up pages are full screens with their own header
   const isAuthPage = pathname === "/login" || pathname === "/signup";
+  const isCheckout = pathname === "/checkout";
 
   return (
     <>
@@ -166,8 +160,32 @@ function App() {
                     title="Sign in to check out"
                     message="Log in or create an account to place your order."
                   >
-                    <Placeholder title="Checkout" />
+                    <RouteBoundary skeleton={<CartSkeleton />}>
+                      <Checkout />
+                    </RouteBoundary>
                   </RequireAuth>
+                }
+              />
+              <Route
+                path="/order-status/:orderId"
+                element={
+                  <RequireAuth
+                    icon={ShoppingBag}
+                    title="Sign in to see your order"
+                    message="Log in to see the status of your order."
+                  >
+                    <RouteBoundary skeleton={<CartSkeleton />}>
+                      <OrderStatus />
+                    </RouteBoundary>
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/refund-policy"
+                element={
+                  <RouteBoundary skeleton={<HomeSkeleton />}>
+                    <RefundPolicy />
+                  </RouteBoundary>
                 }
               />
               <Route
@@ -198,13 +216,14 @@ function App() {
         </AccountProvider>
       </main>
 
-      {!isAuthPage && (
+      {!isAuthPage && !isCheckout && (
         <div className="app_footer">
           <Footer />
         </div>
       )}
       {/* The product page has its own purchase bar in that spot */}
-      {!isAuthPage && !pathname.startsWith("/product/") && (
+      {/* The checkout has its own payment sheet in that spot */}
+      {!isAuthPage && !isCheckout && !pathname.startsWith("/product/") && (
         <BottomNav user={navUser} cartCount={itemCount} />
       )}
     </>

@@ -12,6 +12,7 @@ import {
   shouldPlayHint,
 } from "./cartUtils";
 import { CHECKOUT_READY } from "./checkoutStatus";
+import { readCheckoutPromo, saveCheckoutPromo } from "./checkoutPromo";
 import "./cart.css";
 
 function Cart() {
@@ -20,7 +21,12 @@ function Cart() {
   const { items, wishlist, setQuantity, removeItem, moveToWishlist } =
     useCart();
 
-  const [promoCode, setPromoCode] = useState<string | null>(null);
+  // The coupon is kept for this tab, so it is still there when the shopper comes back from checkout
+  const [promoCode, setPromoCodeState] = useState<string | null>(readCheckoutPromo);
+  const setPromoCode = useCallback((code: string | null) => {
+    setPromoCodeState(code);
+    saveCheckoutPromo(code);
+  }, []);
   const [hintPending, setHintPending] = useState(shouldPlayHint);
 
   const totals = useMemo(

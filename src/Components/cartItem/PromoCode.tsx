@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { findPromo } from "../../Pages/cart/cartUtils";
+import { LIMITS, toPromoCode } from "../../data/inputRules";
 import { Check } from "lucide-react";
 import "./promoCode.css";
 
@@ -7,21 +8,44 @@ interface Props {
   appliedCode: string | null;
   onApply: (code: string) => void;
   onRemove: () => void;
+  /**
+   * Checks a cleaned code somewhere else (the checkout asks the payment service). Returns an
+   * error message, or null when the code is good. Without it the code is checked here, in the cart.
+   */
+  validate?: (code: string) => Promise<string | null>;
 }
 
-export default function PromoCode({ appliedCode, onApply, onRemove }: Props) {
+export default function PromoCode({ appliedCode, onApply, onRemove, validate }: Props) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
+  const busy = useRef(false); // set at once, so a double tap cannot send the code twice
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const code = value.trim().toUpperCase();
+    if (busy.current) return;
+    // Clean first: capital letters, digits, dash and underscore only, at most 20 characters
+    const code = toPromoCode(value);
     if (!code) {
       setError("Enter a coupon code");
       return;
     }
-    if (!findPromo(code)) {
-      setError("This code isn't valid");
+    busy.current = true;
+    setChecking(true);
+    let problem: string | null;
+    try {
+      problem = validate
+        ? await validate(code)
+        : findPromo(code)
+          ? null
+          : "This code isn’t valid";
+    } catch {
+      problem = "We couldn’t check this code. Try again.";
+    }
+    busy.current = false;
+    setChecking(false);
+    if (problem) {
+      setError(problem);
       return;
     }
     onApply(code);
@@ -59,6 +83,7 @@ export default function PromoCode({ appliedCode, onApply, onRemove }: Props) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
+          maxLength={LIMITS.promo * 2}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "promo-code-error" : undefined}
           onChange={(e) => {
@@ -66,8 +91,8 @@ export default function PromoCode({ appliedCode, onApply, onRemove }: Props) {
             if (error) setError("");
           }}
         />
-        <button type="submit" className="promo-code__apply">
-          Apply
+        <button type="submit" className="promo-code__apply" disabled={checking}>
+          {checking ? "Checking…" : "Apply"}
         </button>
       </div>
       {error && (

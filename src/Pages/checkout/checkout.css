@@ -1,0 +1,103 @@
+/* Uses only variables from roots.css. Declares none. */
+.checkout-page {
+  min-height: 60dvh;
+}
+.checkout-page__invoice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  /* room so the bottom sheet never covers the last lines of the invoice */
+  padding: var(--space-4) var(--space-4) 22rem;
+}
+.checkout-page__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.checkout-page__back {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+}
+.checkout-page__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+}
+.checkout-page__chip {
+  margin-left: auto;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.checkout-page__notice {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  color: var(--warning);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.checkout-page__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.checkout-page__address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.checkout-page__address-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+.checkout-page__select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base); /* 16px stops iOS zooming on focus */
+}
+.checkout-page__no-address {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+.checkout-page__no-address p {
+  margin: 0;
+}
+.checkout-page__link {
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.checkout-page__demo {
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-6);
+}

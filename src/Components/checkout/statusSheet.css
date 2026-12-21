@@ -1,0 +1,195 @@
+/* Uses only variables from roots.css. Declares none. */
+.status-sheet__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) + 20);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+  animation: status-fade 220ms var(--ease-out) both;
+}
+.status-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 28rem);
+  padding: var(--space-2) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--surface);
+  text-align: center;
+  animation: status-up 420ms var(--ease-out) both;
+}
+.status-sheet:focus {
+  outline: none;
+}
+.status-sheet__grip {
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+@media (min-width: 768px) {
+  .status-sheet__backdrop {
+    align-items: center;
+  }
+  .status-sheet {
+    border-radius: 1.75rem;
+  }
+}
+
+.status-sheet__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-pill);
+}
+.status-sheet__art--plane {
+  background: var(--primary-tint);
+  color: var(--primary-text);
+}
+.status-sheet__plane {
+  animation: status-fly 1.8s ease-in-out infinite;
+}
+.status-sheet__trail {
+  position: absolute;
+  left: -1.75rem;
+  top: 2.6rem;
+  width: 1.6rem;
+  border-top: 3px dashed var(--primary-text);
+  opacity: 0.45;
+  animation: status-trail 1.8s ease-in-out infinite;
+}
+.status-sheet__trail--short {
+  top: 3.3rem;
+  left: -1.1rem;
+  width: 1rem;
+}
+.status-sheet__art--success {
+  background: var(--success);
+  color: var(--on-primary);
+  animation: status-pop 520ms var(--ease-out) both;
+}
+.status-sheet__art--failed {
+  background: color-mix(in srgb, var(--warning) 14%, var(--surface));
+  color: var(--warning);
+  animation: status-pop 520ms var(--ease-out) both;
+}
+
+.status-sheet__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+}
+.status-sheet__text {
+  max-width: 22rem;
+  margin: 0 0 var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.status-sheet__buttons {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+}
+.status-sheet__btn {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-sheet__btn--primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.status-sheet__btn--primary:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+.status-sheet__btn--secondary {
+  border-color: var(--border);
+  background: var(--background);
+  color: var(--text);
+}
+.status-sheet__spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid color-mix(in srgb, var(--on-primary) 35%, transparent);
+  border-top-color: var(--on-primary);
+  border-radius: var(--radius-pill);
+  animation: status-spin 700ms linear infinite;
+}
+
+@keyframes status-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes status-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes status-fly {
+  0%,
+  100% {
+    transform: translate(-3px, 3px) rotate(0deg);
+  }
+  50% {
+    transform: translate(4px, -4px) rotate(-6deg);
+  }
+}
+@keyframes status-trail {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateX(-4px);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(2px);
+  }
+}
+@keyframes status-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-sheet__backdrop,
+  .status-sheet,
+  .status-sheet__art,
+  .status-sheet__plane,
+  .status-sheet__trail {
+    animation: none;
+  }
+  .status-sheet__spinner {
+    animation-duration: 2s;
+  }
+}

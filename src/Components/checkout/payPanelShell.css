@@ -1,0 +1,155 @@
+/* Uses only variables from roots.css. Declares none. */
+.pay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  animation: pay-panel-in 420ms var(--ease-out) both;
+}
+.pay-panel__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pay-panel__back {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.pay-panel__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+}
+.pay-panel__demo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  color: var(--warning);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.pay-panel__hero {
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: center;
+}
+.pay-panel__hero-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.pay-panel__amount {
+  margin: var(--space-1) 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pay-panel__timer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pay-panel__timer--soon {
+  color: var(--warning);
+}
+.pay-panel__timer--urgent {
+  color: var(--error);
+}
+.pay-panel__bar {
+  height: 0.3rem;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.pay-panel__bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  transition: width 500ms linear;
+}
+.pay-panel__bar-fill--soon {
+  background: var(--warning);
+}
+.pay-panel__bar-fill--urgent {
+  background: var(--error);
+}
+.pay-panel__details {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.pay-panel__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.pay-panel__sent,
+.pay-panel__change {
+  min-height: 3rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+}
+.pay-panel__sent {
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.pay-panel__sent:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pay-panel__change {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.pay-panel__change:hover {
+  background: var(--primary-tint);
+}
+@keyframes pay-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pay-panel {
+    animation: none;
+  }
+  .pay-panel__bar-fill {
+    transition: none;
+  }
+}

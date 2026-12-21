@@ -106,7 +106,11 @@ export async function downloadReceiptPdf(order: TrackedOrder, paidAt: string) {
     rule();
 
     line("Payment method", 10, true, 5.5);
-    line(`${order.payment.brand} ending ${order.payment.last4}`);
+    line(
+      order.payment.last4
+        ? `${order.payment.brand} ending ${order.payment.last4}`
+        : order.payment.brand,
+    );
     y += 2;
 
     const barW = 56;
