@@ -100,6 +100,7 @@ function timeGreeting(hour: number): string {
 interface GreetingOptions {
   now?: Date;
   birthday?: string; // "MM-DD" or "YYYY-MM-DD"
+  occasion?: string; // a saved event falling today
   justSignedIn?: boolean;
 }
 
@@ -108,9 +109,11 @@ interface GreetingOptions {
 export function getGreeting({
   now = new Date(),
   birthday,
+  occasion,
   justSignedIn = false,
 }: GreetingOptions = {}): string {
   if (isBirthday(now, birthday)) return "Happy birthday";
+  if (occasion) return `Happy ${occasion}`;
   const special = specialDayGreeting(now);
   if (special) return special;
   if (isHolidayPeriod(now)) return BREAK_GREETING;

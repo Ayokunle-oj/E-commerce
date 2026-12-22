@@ -14,14 +14,16 @@ function subscribe(onChange: () => void) {
 
 interface UseGreetingOptions {
   birthday?: string;
+  occasion?: string;
   justSignedIn?: boolean;
 }
 
 export function useGreeting({
   birthday,
+  occasion,
   justSignedIn,
 }: UseGreetingOptions = {}) {
   return useSyncExternalStore(subscribe, () =>
-    getGreeting({ birthday, justSignedIn }),
+    getGreeting({ birthday, occasion, justSignedIn }),
   );
 }

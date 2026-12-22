@@ -9,9 +9,9 @@ export function readStoredMode(): ThemeMode {
     const value = window.localStorage.getItem(THEME_STORAGE_KEY);
     return value === "light" || value === "dark" || value === "system"
       ? value
-      : "system";
+      : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
@@ -30,12 +30,16 @@ export function applyTheme(theme: ResolvedTheme) {
   root.setAttribute("data-theme", theme);
 
   // Keep the phone's browser bar in step with the page
-  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  let meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
   if (!meta) {
     meta = document.createElement("meta");
     meta.name = "theme-color";
     document.head.appendChild(meta);
   }
-  const background = getComputedStyle(root).getPropertyValue("--background").trim();
+  const background = getComputedStyle(root)
+    .getPropertyValue("--background")
+    .trim();
   if (background) meta.content = background;
 }

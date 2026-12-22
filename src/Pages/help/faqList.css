@@ -1,0 +1,5 @@
+.faq_list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.faq_item + .faq_item { border-top: 1px solid var(--border); }
+.faq_item summary { padding: var(--space-4); cursor: pointer; font-weight: 600; }
+.faq_item p { margin: 0; padding: 0 var(--space-4) var(--space-4); color: var(--text-muted); }
+.faq_empty { color: var(--text-muted); }

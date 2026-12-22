@@ -8,7 +8,12 @@ import { BRAND_NAME } from "../../../data/brand";
 import "./MobileNav.css";
 
 interface MobileNavProps {
-  user?: { name: string; avatarUrl?: string; birthday?: string } | null; // birthday: "MM-DD"
+  user?: {
+    name: string;
+    avatarUrl?: string;
+    birthday?: string;
+    occasion?: string;
+  } | null; // birthday: "MM-DD"
   justSignedIn?: boolean; // true right after sign in: shows "Welcome back"
 }
 
@@ -25,7 +30,11 @@ function initials(name: string) {
 function MobileNav({ user = null, justSignedIn = false }: MobileNavProps) {
   const navigate = useNavigate();
   const firstName = user?.name.split(" ")[0];
-  const headline = useGreeting({ birthday: user?.birthday, justSignedIn });
+  const headline = useGreeting({
+    birthday: user?.birthday,
+    occasion: user?.occasion,
+    justSignedIn,
+  });
 
   const scrolledDown = useHideOnScroll();
   // Never hide the bar while the person is typing in search: the on-screen

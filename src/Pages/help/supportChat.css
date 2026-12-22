@@ -1,0 +1,17 @@
+.chat { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--background); color: var(--text); }
+.chat_top { display: flex; align-items: center; gap: var(--space-3); padding: calc(var(--space-3) + env(safe-area-inset-top, 0px)) var(--space-4) var(--space-3); background: var(--surface); border-bottom: 1px solid var(--border); }
+.chat_top h1 { flex: 1; margin: 0; font-size: var(--text-lg); }
+.chat_top a { color: var(--text); }
+.chat_body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); }
+.chat_note { align-self: center; margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
+.chat_msg { max-width: 80%; margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.chat_msg time { display: block; text-align: right; font-size: 0.7rem; opacity: 0.75; }
+.chat_msg--me { align-self: flex-end; background: var(--primary); color: var(--on-primary); }
+.chat_msg--care { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); }
+.chat_quick { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-4); }
+.chat_quick button { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; }
+.chat_form { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px)); }
+.chat_form input { flex: 1; min-width: 0; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; }
+.chat_form button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: grid; place-items: center; }
+.chat_form button:disabled { opacity: 0.5; }
+@media (min-width: 768px) { .chat { top: var(--navbar-height); max-width: 40rem; margin: 0 auto; border-inline: 1px solid var(--border); } }

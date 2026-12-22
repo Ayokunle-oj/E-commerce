@@ -1,0 +1,2 @@
+.settingsPage { display: flex; flex-direction: column; gap: 1.75rem; width: 100%; max-width: 36rem; margin: 0 auto; padding: 1rem; box-sizing: border-box; text-align: left; }
+.settingsPage h1 { font-family: var(--font-heading); margin: 0; }

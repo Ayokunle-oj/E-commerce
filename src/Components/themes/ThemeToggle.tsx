@@ -6,7 +6,7 @@ import "./themeToggle.css";
 const OPTIONS = [
   { value: "light", label: "Light", Icon: Sun },
   { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "Automatic", Icon: Monitor },
+  { value: "system", label: "System", Icon: Monitor },
 ] as const satisfies readonly {
   value: ThemeMode;
   label: string;
@@ -38,7 +38,7 @@ function ThemeToggle() {
         ))}
       </div>
       <p className="theme-toggle__hint">
-        Automatic follows your phone's light or dark setting.
+        System follows your phone or browser's light or dark setting.
       </p>
     </fieldset>
   );

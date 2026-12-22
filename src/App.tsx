@@ -27,6 +27,7 @@ import CartSkeleton from "./Components/skeleton/pages/CartSkeleton";
 import WishlistSkeleton from "./Components/skeleton/pages/WishlistSkeleton";
 import ProductPageSkeleton from "./Components/skeleton/pages/ProductPageSkeleton";
 import { AccountRouteSkeleton } from "./Components/skeleton/pages/AccountSkeletons";
+import { todaysDates } from "./services/specialDates";
 import "./App.css";
 
 const Home = lazyWithRetry(() => import("./Pages/home/Home"));
@@ -41,6 +42,9 @@ const SearchResults = lazyWithRetry(
 const Checkout = lazyWithRetry(() => import("./Pages/checkout/Checkout"));
 const OrderStatus = lazyWithRetry(() => import("./Pages/checkout/OrderStatus"));
 const RefundPolicy = lazyWithRetry(() => import("./Pages/policy/RefundPolicy"));
+
+const HelpCenter = lazyWithRetry(() => import("./Pages/help/HelpCenter"));
+const SupportChat = lazyWithRetry(() => import("./Pages/help/SupportChat"));
 
 // The product page loads only when someone opens a product.
 // If the file fails to load, the page reloads once before showing the error screen.
@@ -75,9 +79,19 @@ function App() {
   const navUser = user
     ? { name: user.fullName, avatarUrl: user.avatarUrl ?? undefined }
     : null;
+  // Saved special dates that fall today, for the Home greeting
+  const today = user ? todaysDates(user.id) : [];
+  const wishes = {
+    birthday: today.includes("Birthday")
+      ? `${new Date().getMonth() + 1}-${new Date().getDate()}`
+      : undefined,
+    occasion: today.find((label) => label !== "Birthday")?.toLowerCase(),
+  };
   // The login and sign-up pages are full screens with their own header
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isCheckout = pathname === "/checkout";
+
+  const isChat = pathname === "/help/chat";
 
   return (
     <>
@@ -88,7 +102,9 @@ function App() {
       )}
 
       {/* The phone greeting + search belongs to Home. Other pages bring their own top section. */}
-      {pathname === "/" && <MobileNav user={navUser} />}
+      {pathname === "/" && (
+        <MobileNav user={navUser && { ...navUser, ...wishes }} />
+      )}
 
       <main className="app_main">
         <AccountProvider key={user?.id ?? "guest"}>
@@ -210,22 +226,41 @@ function App() {
                   </RouteBoundary>
                 }
               />
+              <Route
+                path="/help"
+                element={
+                  <RouteBoundary skeleton={<HomeSkeleton />}>
+                    <HelpCenter />
+                  </RouteBoundary>
+                }
+              />
+              <Route
+                path="/help/chat"
+                element={
+                  <RouteBoundary skeleton={<HomeSkeleton />}>
+                    <SupportChat />
+                  </RouteBoundary>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </ErrorBoundary>
         </AccountProvider>
       </main>
 
-      {!isAuthPage && !isCheckout && (
+      {!isAuthPage && !isCheckout && !isChat && (
         <div className="app_footer">
           <Footer />
         </div>
       )}
       {/* The product page has its own purchase bar in that spot */}
       {/* The checkout has its own payment sheet in that spot */}
-      {!isAuthPage && !isCheckout && !pathname.startsWith("/product/") && (
-        <BottomNav user={navUser} cartCount={itemCount} />
-      )}
+      {!isAuthPage &&
+        !isCheckout &&
+        !isChat &&
+        !pathname.startsWith("/product/") && (
+          <BottomNav user={navUser} cartCount={itemCount} />
+        )}
     </>
   );
 }

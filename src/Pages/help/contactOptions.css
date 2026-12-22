@@ -1,0 +1,5 @@
+.contact_box { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.contact_box h2 { margin: 0; font-family: var(--font-heading); font-size: var(--text-lg); }
+.contact_btn { display: flex; justify-content: center; align-items: center; gap: var(--space-2); min-height: 48px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; text-decoration: none; }
+.contact_btn--main { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.contact_btn:disabled { color: var(--text-muted); }

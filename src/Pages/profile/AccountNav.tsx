@@ -100,8 +100,7 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
         label: "Settings",
         to: "/account/settings",
         icon: Settings,
-        summary: "Notifications, privacy and security",
-        soon: true,
+        summary: "Appearance, special dates and log out",
       },
     ],
   },
@@ -110,10 +109,9 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
     items: [
       {
         label: "Help Center",
-        to: "/account/help",
+        to: "/help",
         icon: LifeBuoy,
         summary: "FAQs and contact support",
-        soon: true,
       },
     ],
   },

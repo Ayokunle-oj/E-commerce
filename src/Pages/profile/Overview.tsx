@@ -19,7 +19,6 @@ import { addressLines, formatPhone } from "./nigeria";
 import AccountNav from "./AccountNav";
 import RecentOrders from "../../Components/delivery/RecentOrders";
 import PageHeader from "./PageHeader";
-import SignOutButton from "./SignOutButton";
 import "./overview.css";
 
 const memberSince = (iso: string) =>
@@ -179,12 +178,7 @@ function Overview() {
           All account sections
         </h2>
         <AccountNav variant="menu" />
-      </section>
-
-      <div className="overview-logout">
-        <SignOutButton />
-      </div>
-    </>
+      </section>    </>
   );
 }
 

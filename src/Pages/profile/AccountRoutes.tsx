@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import AccountLayout from "./AccountLayout";
 import Overview from "./Overview";
 import Profile from "./Profile";
@@ -7,6 +7,7 @@ import PageHeader from "./PageHeader";
 import EmptyState from "../../Components/Ui/EmptyState";
 import { ButtonLink } from "../../Components/Ui/Button";
 import ComingSoon from "./ComingSoon";
+import Settings from "../settings/Settings";
 import Orders from "../delivery/Orders";
 import Delivery from "../delivery/Delivery";
 import { lazyWithRetry } from "../../Components/errorBoundary/lazyWithRetry";
@@ -19,8 +20,6 @@ const COMING_SOON = [
   { path: "coupons", title: "Coupons" },
   { path: "planner", title: "Smart Planner" },
   { path: "reviews", title: "Reviews" },
-  { path: "settings", title: "Settings" },
-  { path: "help", title: "Help Center" },
 ];
 
 function AccountNotFound() {
@@ -45,9 +44,11 @@ function AccountRoutes() {
         <Route index element={<Overview />} />
         <Route path="profile" element={<Profile />} />
         <Route path="addresses" element={<Addresses />} />
+        <Route path="settings" element={<Settings />} />
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:orderId" element={<TrackOrder />} />
         <Route path="orders/:orderId/receipt" element={<ReceiptPage />} />
+        <Route path="help" element={<Navigate to="/help" replace />} />
         <Route path="delivery" element={<Delivery />} />
         {COMING_SOON.map(({ path, title }) => (
           <Route

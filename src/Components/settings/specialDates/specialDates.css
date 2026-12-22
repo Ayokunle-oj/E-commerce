@@ -1,0 +1,10 @@
+.specialDates h2 { font-family: var(--font-heading); font-size: 1rem; }
+.specialDates p { color: var(--text-muted); font-size: 0.875rem; }
+.specialDates ul { list-style: none; padding: 0; }
+.specialDates li { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; }
+.specialDates form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.specialDates select, .specialDates input:not([type="checkbox"]), .specialDates button { min-height: 2.75rem; font: inherit; font-size: 1rem; padding: 0 0.75rem; border: 1px solid var(--text-muted); border-radius: 0.5rem; background: transparent; color: inherit; }
+.specialDates input[inputmode] { width: 5rem; }
+.specialDates label { flex-basis: 100%; display: flex; gap: 0.5rem; font-size: 0.875rem; }
+.specialDates button[type="submit"] { flex-basis: 100%; border-color: var(--primary); font-weight: 700; }
+.specialDates button:disabled { opacity: 0.5; }
