@@ -69,6 +69,8 @@ export const DEMO_DELIVERIES: DemoDelivery[] = [
       trackingId: "QK-7M4X9P2R",
       items: [
         {
+          productId: "p01",
+          variantId: "p01-navy",
           name: "Navy backpack",
           brand: "Roamer",
           quantity: 1,

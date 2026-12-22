@@ -1,0 +1,2 @@
+.my-reviews-page { display: flex; flex-direction: column; gap: var(--space-4); }
+.my-reviews-page h2 { font-size: 1.125rem; margin: 0 0 var(--space-3); }

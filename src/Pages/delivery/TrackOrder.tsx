@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CircleCheck, Info, PackageX, Receipt } from "lucide-react";
 import PageHeader from "../profile/PageHeader";
@@ -21,16 +21,23 @@ import DeliveryConfirm from "../../Components/delivery/DeliveryConfirm";
 import { useOrderTracking } from "../../Components/delivery/useOrderTracking";
 import { awaitsConfirmation, describeStatus } from "../../data/deliveryStages";
 import { getDemoCode } from "../../services/deliveryService";
+import ReviewPrompt from "../../Components/reviews/ReviewPrompt";
+import { recordDelivery } from "../../services/reviewService";
+import { useAuth } from "../../auth/authContext";
 import "./trackOrder.css";
 
 // The map library is large, so it is only downloaded when the live map opens.
-const TrackMap = lazyWithRetry(() => import("../../Components/delivery/TrackMap"));
+const TrackMap = lazyWithRetry(
+  () => import("../../Components/delivery/TrackMap"),
+);
 
 /** /account/orders/:orderId. Progress, live map (last 10 minutes only), details, delivery code, history. */
 function TrackOrder() {
   const { orderId = "" } = useParams();
   const { state, reload } = useOrderTracking(orderId);
   const backTo = "/account/orders";
+  const userId = useAuth().user?.id ?? "guest";
+  const [askReview, setAskReview] = useState(false);
 
   if (state.status === "loading") {
     return (
@@ -94,7 +101,10 @@ function TrackOrder() {
           <TrackProgress stage={snapshot.stage} />
         </section>
 
-        <section className="track-order__card" aria-label="Tracking and order numbers">
+        <section
+          className="track-order__card"
+          aria-label="Tracking and order numbers"
+        >
           <TrackingIds order={order} />
         </section>
 
@@ -109,13 +119,22 @@ function TrackOrder() {
             />
           </Suspense>
         ) : (
-          snapshot.stage !== "delivered" && <LiveTrackingNotice stage={snapshot.stage} />
+          snapshot.stage !== "delivered" && (
+            <LiveTrackingNotice stage={snapshot.stage} />
+          )
         )}
 
         {withRider && <RiderCard rider={order.rider} />}
 
         {awaitsConfirmation(snapshot) && (
-          <DeliveryConfirm orderId={order.id} onConfirmed={reload} />
+          <DeliveryConfirm
+            orderId={order.id}
+            onConfirmed={() => {
+              recordDelivery(order, userId);
+              setAskReview(true);
+              reload();
+            }}
+          />
         )}
         {snapshot.stage === "delivered" && snapshot.confirmed && (
           <p className="track-order__done">
@@ -124,7 +143,18 @@ function TrackOrder() {
           </p>
         )}
 
-        <section className="track-order__card" aria-labelledby="order-details-title">
+        {askReview && (
+          <ReviewPrompt
+            orderId={order.id}
+            userId={userId}
+            onClose={() => setAskReview(false)}
+          />
+        )}
+
+        <section
+          className="track-order__card"
+          aria-labelledby="order-details-title"
+        >
           <h2 id="order-details-title" className="track-order__title">
             Order details
           </h2>
@@ -142,7 +172,10 @@ function TrackOrder() {
           <PriceBreakdown order={order} />
         </section>
 
-        <section className="track-order__card" aria-labelledby="trip-history-title">
+        <section
+          className="track-order__card"
+          aria-labelledby="trip-history-title"
+        >
           <h2 id="trip-history-title" className="track-order__title">
             Trip history
           </h2>
@@ -155,7 +188,10 @@ function TrackOrder() {
           <span>
             <strong>Demo rider.</strong> The movement on the map is simulated.
             {demoCode && snapshot.stage !== "ordered" && (
-              <> Test code for this order: <strong>{demoCode}</strong></>
+              <>
+                {" "}
+                Test code for this order: <strong>{demoCode}</strong>
+              </>
             )}
           </span>
         </p>

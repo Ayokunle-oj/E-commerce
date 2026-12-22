@@ -8,7 +8,8 @@ import type {
 } from "../../../../types/review";
 import { reviewService } from "../../../../services/reviewService";
 import { useReviewSummary } from "../../../../services/useReviewSummary";
-import { DEMO_USER_ID } from "../../../../data/demoOrders";
+import { useAuth } from "../../../../auth/authContext";
+import { displayName } from "../../../../utils/displayName";
 import { useAccount } from "../../../../Pages/profile/AccountContext";
 import ModalDialog from "../../../Ui/ModalDialog";
 import { Button } from "../../../Ui/Button";
@@ -32,18 +33,14 @@ interface ListResult {
   failed: boolean;
 }
 
-// "David Adeyemi" -> "David A."
-function displayName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "Customer";
-  if (parts.length === 1) return parts[0];
-  return `${parts[0]} ${Array.from(parts[parts.length - 1])[0].toUpperCase()}.`;
-}
-
-const ELIGIBILITY_NOTE: Record<Exclude<ReviewEligibility["status"], "eligible">, string> = {
+const ELIGIBILITY_NOTE: Record<
+  Exclude<ReviewEligibility["status"], "eligible">,
+  string
+> = {
   "not-purchased": "Only customers who bought this product can write a review.",
   "not-delivered": "You can write a review once your order has been delivered.",
-  "already-reviewed": "You have already reviewed your purchase of this product. Thank you!",
+  "already-reviewed":
+    "You have already reviewed your purchase of this product. Thank you!",
 };
 
 interface ReviewsSectionProps {
@@ -53,16 +50,24 @@ interface ReviewsSectionProps {
 function ReviewsSection({ product }: ReviewsSectionProps) {
   const summary = useReviewSummary(product.id);
   const { profile } = useAccount();
-  const userId = DEMO_USER_ID;
+  const userId = useAuth().user?.id ?? "guest";
 
   const [filter, setFilter] = useState<ReviewFilter>("all");
   const [reloadCount, setReloadCount] = useState(0);
   const [result, setResult] = useState<ListResult | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
-  const [eligibility, setEligibility] = useState<ReviewEligibility | null>(null);
+  const [message, setMessage] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
+  const [eligibility, setEligibility] = useState<ReviewEligibility | null>(
+    null,
+  );
   const [formOpen, setFormOpen] = useState(false);
-  const [photo, setPhoto] = useState<{ images: string[]; index: number } | null>(null);
+  const [photo, setPhoto] = useState<{
+    images: string[];
+    index: number;
+  } | null>(null);
 
   const key = `${product.id}|${filter}|${summary.total}|${reloadCount}`;
   const loading = result?.key !== key;
@@ -71,7 +76,13 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
   useEffect(() => {
     let cancelled = false;
     reviewService
-      .listReviews({ productId: product.id, filter, page: 1, pageSize: PAGE_SIZE, userId })
+      .listReviews({
+        productId: product.id,
+        filter,
+        page: 1,
+        pageSize: PAGE_SIZE,
+        userId,
+      })
       .then((page) => {
         if (cancelled) return;
         setResult({
@@ -86,7 +97,15 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
       })
       .catch(() => {
         if (cancelled) return;
-        setResult({ key, reviews: [], total: 0, hasMore: false, page: 1, marked: [], failed: true });
+        setResult({
+          key,
+          reviews: [],
+          total: 0,
+          hasMore: false,
+          page: 1,
+          marked: [],
+          failed: true,
+        });
       });
     return () => {
       cancelled = true;
@@ -126,14 +145,20 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
         const seen = new Set(prev.reviews.map((r) => r.id));
         return {
           ...prev,
-          reviews: [...prev.reviews, ...page.reviews.filter((r) => !seen.has(r.id))],
+          reviews: [
+            ...prev.reviews,
+            ...page.reviews.filter((r) => !seen.has(r.id)),
+          ],
           hasMore: page.hasMore,
           page: result.page + 1,
           marked: [...new Set([...prev.marked, ...page.markedHelpful])],
         };
       });
     } catch {
-      setMessage({ kind: "error", text: "Could not load more reviews. Please try again." });
+      setMessage({
+        kind: "error",
+        text: "Could not load more reviews. Please try again.",
+      });
     } finally {
       setLoadingMore(false);
     }
@@ -141,7 +166,11 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
 
   async function toggleHelpful(review: Review) {
     try {
-      const outcome = await reviewService.toggleHelpful(product.id, review.id, userId);
+      const outcome = await reviewService.toggleHelpful(
+        product.id,
+        review.id,
+        userId,
+      );
       setResult((prev) =>
         prev
           ? {
@@ -156,7 +185,10 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
           : prev,
       );
     } catch {
-      setMessage({ kind: "error", text: "Could not save that. Please try again." });
+      setMessage({
+        kind: "error",
+        text: "Could not save that. Please try again.",
+      });
     }
   }
 
@@ -167,14 +199,16 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
       kind: "success",
       text:
         reviewService.mode === "demo"
-          ? "Thank you! Your review has been added. (Demo mode: it is kept in this browser tab only.)"
+          ? "Thank you! Your review has been added. (Demo mode: saved in this browser only; photos are lost on refresh.)"
           : "Thank you! Your review has been added.",
     });
   }
 
   const canWrite = eligibility?.status === "eligible";
   const note =
-    eligibility && eligibility.status !== "eligible" ? ELIGIBILITY_NOTE[eligibility.status] : "";
+    eligibility && eligibility.status !== "eligible"
+      ? ELIGIBILITY_NOTE[eligibility.status]
+      : "";
   const shown = result && !loading ? result : null;
 
   return (
@@ -183,12 +217,16 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
         {summary.total > 0 ? (
           <ReviewSummaryCard summary={summary} />
         ) : (
-          <p className="reviews__empty">No reviews yet. Be the first to share what you think.</p>
+          <p className="reviews__empty">
+            No reviews yet. Be the first to share what you think.
+          </p>
         )}
 
         <div className="reviews__write">
           <p className="reviews__write-title">Bought this product?</p>
-          <p className="reviews__write-text">Tell other shoppers what you think.</p>
+          <p className="reviews__write-text">
+            Tell other shoppers what you think.
+          </p>
           <Button
             icon={<PenLine size={18} aria-hidden="true" />}
             disabled={!canWrite}
@@ -214,7 +252,11 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
 
       {summary.total > 0 && (
         <>
-          <ReviewFilters summary={summary} value={filter} onChange={setFilter} />
+          <ReviewFilters
+            summary={summary}
+            value={filter}
+            onChange={setFilter}
+          />
 
           <div className="reviews__list-wrap" aria-busy={loading}>
             {loading && (
@@ -228,7 +270,11 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
             {shown?.failed && (
               <div className="reviews__error" role="alert">
                 <p>Reviews could not be loaded.</p>
-                <Button variant="secondary" size="sm" onClick={() => setReloadCount((n) => n + 1)}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setReloadCount((n) => n + 1)}
+                >
                   Try again
                 </Button>
               </div>
@@ -237,7 +283,11 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
             {shown && !shown.failed && shown.reviews.length === 0 && (
               <div className="reviews__none">
                 <p>No reviews match this filter.</p>
-                <Button variant="secondary" size="sm" onClick={() => setFilter("all")}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setFilter("all")}
+                >
                   Show all reviews
                 </Button>
               </div>
@@ -253,7 +303,9 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
                       marked={shown.marked.includes(review.id)}
                       isOwn={review.authorId === userId}
                       onToggleHelpful={toggleHelpful}
-                      onOpenPhoto={(r, index) => setPhoto({ images: r.images, index })}
+                      onOpenPhoto={(r, index) =>
+                        setPhoto({ images: r.images, index })
+                      }
                     />
                   ))}
                 </ul>
@@ -262,7 +314,11 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
                     Showing {shown.reviews.length} of {shown.total}
                   </p>
                   {shown.hasMore && (
-                    <Button variant="secondary" loading={loadingMore} onClick={loadMore}>
+                    <Button
+                      variant="secondary"
+                      loading={loadingMore}
+                      onClick={loadMore}
+                    >
                       Load more reviews
                     </Button>
                   )}

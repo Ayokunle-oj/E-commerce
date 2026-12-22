@@ -77,7 +77,6 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
         to: "/account/reviews",
         icon: Star,
         summary: "Products you have reviewed",
-        soon: true,
       },
     ],
   },

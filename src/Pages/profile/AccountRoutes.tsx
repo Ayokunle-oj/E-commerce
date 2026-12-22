@@ -12,6 +12,7 @@ import Security from "../settings/Security";
 import Privacy from "../settings/Privacy";
 import Permissions from "../settings/Permissions";
 import Safety from "../settings/Safety";
+import MyReviews from "../reviews/MyReviews";
 import Orders from "../delivery/Orders";
 import Delivery from "../delivery/Delivery";
 import { lazyWithRetry } from "../../Components/errorBoundary/lazyWithRetry";
@@ -23,7 +24,6 @@ const ReceiptPage = lazyWithRetry(() => import("../delivery/ReceiptPage"));
 const COMING_SOON = [
   { path: "coupons", title: "Coupons" },
   { path: "planner", title: "Smart Planner" },
-  { path: "reviews", title: "Reviews" },
 ];
 
 function AccountNotFound() {
@@ -57,6 +57,7 @@ function AccountRoutes() {
         <Route path="orders/:orderId" element={<TrackOrder />} />
         <Route path="orders/:orderId/receipt" element={<ReceiptPage />} />
         <Route path="help" element={<Navigate to="/help" replace />} />
+        <Route path="reviews" element={<MyReviews />} />
         <Route path="delivery" element={<Delivery />} />
         {COMING_SOON.map(({ path, title }) => (
           <Route

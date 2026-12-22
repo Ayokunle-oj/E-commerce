@@ -25,6 +25,7 @@ import { products } from "../Components/products/products";
 import { makeCartLine } from "../types/cart";
 import { getVariationConfig } from "../data/productVariations";
 import { toCartVariant } from "../data/variantUtils";
+import { creditHelpfulReviews } from "./reviewService";
 import { BRAND_NAME } from "../data/brand";
 import { DEMO_LOGISTICS } from "../data/demoDeliveries";
 import { TRANSFER_WINDOW_MINUTES } from "../data/checkoutLegal";
@@ -519,6 +520,8 @@ function createOrder(session: Session): string {
     id: "",
     trackingId: `QK-${randomCode(8)}`,
     items: quote.lines.map((l) => ({
+      productId: l.productId,
+      variantId: l.variantId,
       name: l.optionsText ? `${l.name}, ${l.optionsText}` : l.name,
       brand: l.brand,
       quantity: l.quantity,
@@ -540,7 +543,10 @@ function createOrder(session: Session): string {
   // An id that is already taken is never reused: try a new one
   for (let tries = 0; tries < 10; tries++) {
     order.id = newOrderId();
-    if (registerPaidOrder(order)) return order.id;
+    if (registerPaidOrder(order)) {
+      creditHelpfulReviews(session.userId, quote.lines.map((l) => l.productId));
+      return order.id;
+    }
   }
   throw new Error("Could not create an order id");
 }

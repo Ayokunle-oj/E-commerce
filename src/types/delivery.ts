@@ -5,7 +5,12 @@
  * in_transit: with the rider, on the road to the customer
  * delivered : handed over
  */
-export type DeliveryStage = "ordered" | "packing" | "shipped" | "in_transit" | "delivered";
+export type DeliveryStage =
+  | "ordered"
+  | "packing"
+  | "shipped"
+  | "in_transit"
+  | "delivered";
 
 export interface LatLng {
   lat: number;
@@ -22,6 +27,8 @@ export interface Rider {
 }
 
 export interface OrderItem {
+  productId?: string; // needed to review the item after delivery
+  variantId?: string;
   name: string;
   brand: string;
   quantity: number;
@@ -83,4 +90,8 @@ export interface OrderTracking {
 
 export type ConfirmResult =
   | { ok: true }
-  | { ok: false; reason: "invalid" | "locked" | "not_arrived"; attemptsLeft?: number };
+  | {
+      ok: false;
+      reason: "invalid" | "locked" | "not_arrived";
+      attemptsLeft?: number;
+    };

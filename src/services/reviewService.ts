@@ -11,6 +11,9 @@ import { products } from "../Components/products/products";
 import { getVariationConfig } from "../data/productVariations";
 import { DEMO_PURCHASES } from "../data/demoOrders";
 import { generateReviews } from "../data/demoReviews";
+import { REVIEW_POINTS } from "../data/reviewPoints";
+import { addAward, saveStore, store } from "./reviewStore";
+import type { TrackedOrder } from "../types/delivery";
 import { variantOptions } from "../data/variantUtils";
 import type {
   EligiblePurchase,
@@ -96,7 +99,9 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
-const helpfulBy = new Map<string, Set<string>>(); // review id -> user ids
+const helpfulBy = new Map<string, Set<string>>( // review id -> user ids
+  Object.entries(store.helpful).map(([id, users]) => [id, new Set(users)]),
+);
 const listeners = new Map<string, Set<() => void>>();
 const emit = (productId: string) =>
   listeners.get(productId)?.forEach((listener) => listener());
@@ -110,7 +115,13 @@ function bucketFor(productId: string): Bucket {
   if (hit) return hit;
   const product = products.find((p) => p.id === productId);
   const reviews = product
-    ? generateReviews(product, getVariationConfig(product.id))
+    ? [
+        ...store.reviews.filter((r) => r.productId === productId),
+        ...generateReviews(product, getVariationConfig(product.id)),
+      ].map((r) => ({
+        ...r,
+        helpful: r.helpful + (helpfulBy.get(r.id)?.size ?? 0),
+      }))
     : [];
   const bucket: Bucket = { reviews, summary: summarize(reviews) };
   buckets.set(productId, bucket);
@@ -140,7 +151,7 @@ function purchaseLabel(
 
 /** Order lines of this person for this product that arrived and have no review yet. */
 function reviewablePurchases(productId: string, userId: string) {
-  const mine = DEMO_PURCHASES.filter(
+  const mine = allPurchases().filter(
     (p) => p.userId === userId && p.productId === productId,
   );
   const delivered = mine.filter((p) => p.status === "delivered");
@@ -240,6 +251,15 @@ const demoReviewService: ReviewService = {
     const bucket = bucketFor(input.productId);
     const reviews = [review, ...bucket.reviews];
     buckets.set(input.productId, { reviews, summary: summarize(reviews) });
+    store.reviews.unshift({ ...review });
+    addAward({
+      id: `review:${purchase.id}`,
+      userId: input.userId,
+      reviewId: review.id,
+      kind: "review",
+      points: REVIEW_POINTS.review,
+    });
+    saveStore();
     emit(input.productId);
     return { ...review };
   },
@@ -257,6 +277,8 @@ const demoReviewService: ReviewService = {
     if (marked) set.add(userId);
     else set.delete(userId);
     helpfulBy.set(reviewId, set);
+    store.helpful[reviewId] = [...set];
+    saveStore();
     review.helpful = Math.max(0, review.helpful + (marked ? 1 : -1));
     return { helpful: review.helpful, marked };
   },
@@ -266,4 +288,91 @@ export const reviewService: ReviewService = demoReviewService;
 
 function isStarRating(value: number): value is StarRating {
   return Number.isInteger(value) && value >= 1 && value <= 5;
+}
+
+// ───────────── my reviews and points (the backend must own all of this) ─────────────
+
+function allPurchases() {
+  return [...DEMO_PURCHASES, ...store.purchases];
+}
+
+export interface PendingReview extends EligiblePurchase {
+  productId: string;
+  productName: string;
+}
+
+/** Everything this person received and has not reviewed yet. */
+export function getPendingReviews(userId: string): PendingReview[] {
+  return allPurchases()
+    .filter((p) => p.userId === userId && p.status === "delivered")
+    .filter((p) => !store.reviews.some((r) => r.purchaseId === p.id))
+    .flatMap((p) => {
+      const product = products.find((x) => x.id === p.productId);
+      return product
+        ? [{
+            purchaseId: p.id,
+            orderId: p.orderId,
+            productId: p.productId,
+            productName: product.name,
+            variantLabel: purchaseLabel(p.productId, p.variantId),
+            deliveredOn: p.deliveredOn,
+          }]
+        : [];
+    });
+}
+
+export function getMyReviews(userId: string) {
+  return store.reviews
+    .filter((r) => r.authorId === userId)
+    .map((saved) => {
+      const live = bucketFor(saved.productId).reviews.find((r) => r.id === saved.id);
+      return {
+        review: live ?? saved,
+        productName: products.find((p) => p.id === saved.productId)?.name ?? "Product",
+        points: store.awards
+          .filter((a) => a.userId === userId && a.reviewId === saved.id)
+          .reduce((sum, a) => sum + a.points, 0),
+      };
+    });
+}
+
+export function getPoints(userId: string): number {
+  return store.awards
+    .filter((a) => a.userId === userId)
+    .reduce((sum, a) => sum + a.points, 0);
+}
+
+/** Call once the customer has confirmed they received an order. Safe to call twice. */
+export function recordDelivery(order: TrackedOrder, userId: string) {
+  order.items.forEach((item, index) => {
+    const id = `${order.id}_${index}`;
+    if (!item.productId || store.purchases.some((p) => p.id === id)) return;
+    store.purchases.push({
+      id,
+      orderId: order.id,
+      userId,
+      productId: item.productId,
+      variantId: item.variantId,
+      status: "delivered",
+      deliveredOn: new Date().toISOString().slice(0, 10),
+    });
+  });
+  saveStore();
+}
+
+/** Call when an order is paid: pays authors whose review the buyer had marked helpful. */
+export function creditHelpfulReviews(buyerId: string, productIds: string[]) {
+  for (const productId of productIds) {
+    for (const review of bucketFor(productId).reviews) {
+      if (review.authorId === buyerId || !helpfulBy.get(review.id)?.has(buyerId)) continue;
+      addAward({
+        id: `sale:${review.id}:${buyerId}`,
+        userId: review.authorId,
+        reviewId: review.id,
+        kind: "helpedSale",
+        points: REVIEW_POINTS.helpedSale,
+      });
+    }
+  }
+  saveStore();
 }
