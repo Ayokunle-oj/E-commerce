@@ -68,6 +68,10 @@
 
 .cart-page__layout {
   display: grid;
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* stops long item text widening the page */
   gap: var(--space-4);
 }
 .cart-page__list {

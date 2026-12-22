@@ -8,6 +8,7 @@ import EmptyState from "../../Components/Ui/EmptyState";
 import { ButtonLink } from "../../Components/Ui/Button";
 import ComingSoon from "./ComingSoon";
 import Orders from "../delivery/Orders";
+import Delivery from "../delivery/Delivery";
 import { lazyWithRetry } from "../../Components/errorBoundary/lazyWithRetry";
 import TrackOrder from "../delivery/TrackOrder";
 
@@ -47,7 +48,7 @@ function AccountRoutes() {
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:orderId" element={<TrackOrder />} />
         <Route path="orders/:orderId/receipt" element={<ReceiptPage />} />
-        <Route path="delivery" element={<Orders />} />
+        <Route path="delivery" element={<Delivery />} />
         {COMING_SOON.map(({ path, title }) => (
           <Route
             key={path}

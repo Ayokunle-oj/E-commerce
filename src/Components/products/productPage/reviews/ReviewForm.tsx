@@ -3,6 +3,7 @@ import { ImagePlus, X } from "lucide-react";
 import FormField from "../../../Ui/FormField";
 import { Button } from "../../../Ui/Button";
 import StarInput from "./StarInput";
+import { sanitizeImage, UploadError } from "../../../../data/imageUpload";
 import { ReviewError, reviewService } from "../../../../services/reviewService";
 import {
   REVIEW_RULES,
@@ -47,6 +48,8 @@ function ReviewForm({
   const nextPhotoId = useRef(1);
   const submitted = useRef(false);
   const submittingRef = useRef(false);
+  const checkingRef = useRef(false);
+  const mounted = useRef(true);
 
   const [purchaseId, setPurchaseId] = useState(purchases[0].purchaseId);
   const [rating, setRating] = useState(0);
@@ -55,26 +58,29 @@ function ReviewForm({
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [errors, setErrors] = useState<ReviewFieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [checking, setChecking] = useState(false);
 
   // Photos that were picked but never sent are released when the form closes
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (submitted.current) return;
       photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
-    },
-    [],
-  );
+    };
+  }, []);
 
   function setPhotoList(next: Photo[]) {
     photosRef.current = next;
     setPhotos(next);
   }
 
-  function addFiles(files: FileList | null) {
-    if (!files) return;
-    const next = [...photosRef.current];
+  async function addFiles(files: File[]) {
+    if (files.length === 0 || checkingRef.current) return;
+    checkingRef.current = true;
+    setChecking(true);
     let problem: string | undefined;
-    for (const file of Array.from(files)) {
+    for (const file of files) {
       if (!(REVIEW_RULES.imageTypes as readonly string[]).includes(file.type)) {
         problem = `${file.name} is not a supported picture. Use JPG, PNG, WebP or GIF.`;
         continue;
@@ -83,13 +89,26 @@ function ReviewForm({
         problem = `${file.name} is bigger than 5 MB.`;
         continue;
       }
-      if (next.length >= REVIEW_RULES.maxImages) {
+      if (photosRef.current.length >= REVIEW_RULES.maxImages) {
         problem = `You can add up to ${REVIEW_RULES.maxImages} photos.`;
         break;
       }
-      next.push({ id: nextPhotoId.current++, url: URL.createObjectURL(file) });
+      try {
+        const clean = await sanitizeImage(file);
+        if (!mounted.current) return; // the form closed while we were checking
+        setPhotoList([
+          ...photosRef.current,
+          { id: nextPhotoId.current++, url: URL.createObjectURL(clean) },
+        ]);
+      } catch (error) {
+        problem =
+          error instanceof UploadError
+            ? `${file.name}: ${error.message}`
+            : `${file.name} could not be read.`;
+      }
     }
-    setPhotoList(next);
+    checkingRef.current = false;
+    setChecking(false);
     setErrors((prev) => ({ ...prev, images: problem }));
   }
 
@@ -112,7 +131,8 @@ function ReviewForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submittingRef.current) return; // a second press while sending does nothing
+    // ignore a second press, or one while a photo is still being checked
+    if (submittingRef.current || checkingRef.current) return;
 
     const draft = { rating, title, body, images: photos.map((p) => p.url) };
     const found = validateReview(draft);
@@ -137,7 +157,10 @@ function ReviewForm({
       onDone(review);
     } catch (error) {
       if (error instanceof ReviewError) {
-        setErrors({ ...error.fields, form: error.fields.form ?? error.message });
+        setErrors({
+          ...error.fields,
+          form: error.fields.form ?? error.message,
+        });
         focusFirstProblem();
       } else {
         setErrors({ form: "Something went wrong. Please try again." });
@@ -149,10 +172,16 @@ function ReviewForm({
   }
 
   const bodyLength = Array.from(body).length;
-  const chosen = purchases.find((p) => p.purchaseId === purchaseId) ?? purchases[0];
+  const chosen =
+    purchases.find((p) => p.purchaseId === purchaseId) ?? purchases[0];
 
   return (
-    <form className="review-form" ref={formRef} onSubmit={handleSubmit} noValidate>
+    <form
+      className="review-form"
+      ref={formRef}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <p className="review-form__product">
         Reviewing <strong>{productName}</strong>
       </p>
@@ -196,7 +225,11 @@ function ReviewForm({
           }}
         />
         {errors.rating && (
-          <p className="review-form__error" id="review-rating-error" role="alert">
+          <p
+            className="review-form__error"
+            id="review-rating-error"
+            role="alert"
+          >
             {errors.rating}
           </p>
         )}
@@ -239,7 +272,10 @@ function ReviewForm({
 
       <div className="review-form__photos">
         <p className="review-form__label">
-          Photos <span className="review-form__optional">(optional, up to {REVIEW_RULES.maxImages})</span>
+          Photos{" "}
+          <span className="review-form__optional">
+            (optional, up to {REVIEW_RULES.maxImages})
+          </span>
         </p>
         <ul className="review-form__previews">
           {photos.map((photo, i) => (
@@ -266,9 +302,9 @@ function ReviewForm({
                   type="file"
                   accept={REVIEW_RULES.imageTypes.join(",")}
                   multiple
-                  disabled={submitting}
+                  disabled={submitting || checking}
                   onChange={(e) => {
-                    addFiles(e.target.files);
+                    void addFiles(Array.from(e.target.files ?? []));
                     e.target.value = ""; // lets the same file be picked again
                   }}
                 />
@@ -293,7 +329,7 @@ function ReviewForm({
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" loading={submitting || checking}>
           Submit review
         </Button>
       </div>

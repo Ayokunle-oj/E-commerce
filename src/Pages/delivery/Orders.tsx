@@ -11,7 +11,7 @@ import { fetchOrders } from "../../services/deliveryService";
 import type { OrderTracking } from "../../types/delivery";
 import "./orders.css";
 
-/** /account/orders and /account/delivery: every order with its progress bar. */
+/** /account/orders: every order with its progress bar. */
 function Orders() {
   const [orders, setOrders] = useState<OrderTracking[] | null>(null);
   const [failed, setFailed] = useState(false);

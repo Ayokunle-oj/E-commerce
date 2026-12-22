@@ -45,14 +45,12 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
         to: "/account/orders",
         icon: Package,
         summary: "Order history and tracking",
-        soon: true,
       },
       {
         label: "Delivery",
         to: "/account/delivery",
         icon: Truck,
         summary: "Active and past deliveries",
-        soon: true,
       },
       {
         label: "Wishlist",

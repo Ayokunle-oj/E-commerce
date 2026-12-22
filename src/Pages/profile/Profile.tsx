@@ -5,6 +5,7 @@ import Badge from "../../Components/Ui//Badge";
 import { Button } from "../../Components/Ui//Button";
 import FormField from "../../Components/Ui//FormField";
 import { cleanSingleLine, LIMITS } from "./../../data/inputRules";
+import { sanitizeImage, UploadError } from "../../data/imageUpload";
 import { useAccount } from "./AccountContext";
 import { formatPhone, isValidEmail, normalizePhone } from "./nigeria";
 import Notice from "./Notice";
@@ -161,12 +162,16 @@ function Profile() {
       return;
     }
     try {
-      await setAvatar(file);
+      // Checks the file, then rebuilds it from its pixels only
+      await setAvatar(await sanitizeImage(file));
       setPhotoMessage({ tone: "success", text: "Profile photo updated." });
-    } catch {
+    } catch (error) {
       setPhotoMessage({
         tone: "error",
-        text: "We couldn’t save that photo. Please try again.",
+        text:
+          error instanceof UploadError
+            ? error.message
+            : "We couldn’t save that photo. Please try again.",
       });
     }
   }

@@ -120,9 +120,12 @@
 /* Cards */
 .overview-cards {
   display: grid;
+  /* minmax(0, ...) stops a long item name from making the column wider than the screen */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 .overview-card {
+  min-width: 0;
   padding: var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);

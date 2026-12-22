@@ -10,7 +10,7 @@ interface StockStatusProps {
 function StockStatus({ purchase, canBuy }: StockStatusProps) {
   const { status, stock, missing, hasVariants } = purchase;
   let tone: "ok" | "low" | "out" | "neutral" = "neutral";
-  let text = "";
+  let text: string;
   let hint = "";
 
   if (!canBuy) {
@@ -38,10 +38,19 @@ function StockStatus({ purchase, canBuy }: StockStatusProps) {
     text = `Choose ${missing.map((m) => m.label.toLowerCase()).join(", ")} to see availability`;
   }
 
-  const Icon = tone === "ok" ? CheckCircle2 : tone === "neutral" ? CircleSlash : AlertCircle;
+  const Icon =
+    tone === "ok"
+      ? CheckCircle2
+      : tone === "neutral"
+        ? CircleSlash
+        : AlertCircle;
 
   return (
-    <p className={`stock-status stock-status--${tone}`} role="status" aria-live="polite">
+    <p
+      className={`stock-status stock-status--${tone}`}
+      role="status"
+      aria-live="polite"
+    >
       <Icon size={16} aria-hidden="true" />
       <span>
         {text}
