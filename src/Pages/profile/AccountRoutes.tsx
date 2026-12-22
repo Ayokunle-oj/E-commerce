@@ -8,6 +8,10 @@ import EmptyState from "../../Components/Ui/EmptyState";
 import { ButtonLink } from "../../Components/Ui/Button";
 import ComingSoon from "./ComingSoon";
 import Settings from "../settings/Settings";
+import Security from "../settings/Security";
+import Privacy from "../settings/Privacy";
+import Permissions from "../settings/Permissions";
+import Safety from "../settings/Safety";
 import Orders from "../delivery/Orders";
 import Delivery from "../delivery/Delivery";
 import { lazyWithRetry } from "../../Components/errorBoundary/lazyWithRetry";
@@ -45,6 +49,10 @@ function AccountRoutes() {
         <Route path="profile" element={<Profile />} />
         <Route path="addresses" element={<Addresses />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="settings/security" element={<Security />} />
+        <Route path="settings/privacy" element={<Privacy />} />
+        <Route path="settings/permissions" element={<Permissions />} />
+        <Route path="settings/safety" element={<Safety />} />
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:orderId" element={<TrackOrder />} />
         <Route path="orders/:orderId/receipt" element={<ReceiptPage />} />

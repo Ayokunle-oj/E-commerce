@@ -15,13 +15,8 @@ export default function Settings() {
     const url = window.location.origin;
     try {
       if (navigator.share) await navigator.share({ title: "Quikit", url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setNote("Link copied");
-      }
-    } catch {
-      /* share sheet closed */
-    }
+      else { await navigator.clipboard.writeText(url); setNote("Link copied"); }
+    } catch { /* share sheet closed */ }
   }
 
   if (!user) return null;
@@ -31,28 +26,22 @@ export default function Settings() {
       <PageHeader title="Settings" />
       <div className="settingsPage">
         <ThemeToggle />
-        <SettingsList
-          title="Account"
-          rows={[
-            { label: "Profile details", to: "/account/profile" },
-            // { label: "Delivery addresses", to: "/account/addresses" },
-            { label: "Change password" },
-            { label: "Payment methods" },
-            { label: "Notifications" },
-          ]}
-        />
+        <SettingsList title="Account" rows={[
+          { label: "Account security", to: "/account/settings/security" },
+          { label: "Privacy and cookies", to: "/account/settings/privacy" },
+          { label: "Permissions", to: "/account/settings/permissions" },
+          { label: "Safety centre", to: "/account/settings/safety" },
+          { label: "Delivery addresses", to: "/account/addresses" },
+          { label: "Payment methods" },
+          { label: "Notifications" },
+        ]} />
         <SpecialDates userId={user.id} />
-        <SettingsList
-          title="Help and legal"
-          rows={[
-            { label: "Help centre", to: "/help" },
-            { label: "Privacy policy" },
-            { label: "Terms of use" },
-            { label: "Return and refund policy", to: "/refund-policy" },
-            { label: "Share Quikit", onClick: share },
-            { label: "Delete account and data" },
-          ]}
-        />
+        <SettingsList title="Help and legal" rows={[
+          { label: "Help centre", to: "/help" },
+          { label: "Terms of use" },
+          { label: "Return and refund policy", to: "/refund-policy" },
+          { label: "Share Quikit", onClick: share },
+        ]} />
         <p role="status">{note}</p>
         <SignOutButton />
       </div>

@@ -1,0 +1,6 @@
+.cookiePrefs h2 { font-family: var(--font-heading); font-size: 1rem; }
+.cookiePrefs p { color: var(--text-muted); font-size: 0.875rem; }
+.cookiePrefs__all { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.cookiePrefs__all button { flex: 1; min-height: 2.75rem; font: inherit; font-weight: 700; background: none; color: inherit; border: 2px solid var(--primary); border-radius: 0.75rem; cursor: pointer; }
+.cookiePrefs label { display: flex; justify-content: space-between; align-items: center; min-height: 3rem; }
+.cookiePrefs input { width: 1.5rem; height: 1.5rem; accent-color: var(--primary); }
