@@ -1,3 +1,4 @@
+import { productImage } from "./productImage";
 // Extra details for the product page, kept apart from the Product type on purpose.
 // ALL OF THIS IS SAMPLE DATA for building and testing the page.
 // Real data comes from Supabase later. Never ship sample inspections, delivery times or specs:
@@ -56,9 +57,9 @@ export interface ProductExtras {
 }
 
 const photos = (id: string) => [
-  `/images/products/${id}.svg`,
-  `/images/products/${id}-2.svg`,
-  `/images/products/${id}-3.svg`,
+  productImage(`${id}`),
+  productImage(`${id}-2`),
+  productImage(`${id}-3`),
 ];
 
 function sample(product: Product): ProductExtras {

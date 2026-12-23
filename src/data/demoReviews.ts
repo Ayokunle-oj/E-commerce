@@ -1,3 +1,4 @@
+import { productImage } from "./productImage";
 // Builds SAMPLE reviews for the demo, so every product has a believable review list.
 // The star counts are worked out from the product's own rating and review count, so the number
 // on the product header and the numbers in the review summary always agree.
@@ -194,7 +195,7 @@ export function generateReviews(
       title: pick(TITLES[rating]),
       body,
       images: hasPhotos
-        ? [`/images/products/${product.id}-2.svg`, `/images/products/${product.id}-3.svg`].slice(
+        ? [productImage(`${product.id}-2`), productImage(`${product.id}-3`)].slice(
             0,
             random() < 0.5 ? 1 : 2,
           )

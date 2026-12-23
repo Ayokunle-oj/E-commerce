@@ -1,3 +1,4 @@
+import { productImage } from "../../data/productImage";
 import type { Product } from "../../types/product";
 import { withListingDefaults } from "../../data/variantUtils";
 import { getVariationConfig } from "../../data/productVariations";
@@ -9,8 +10,7 @@ import { getVariationConfig } from "../../data/productVariations";
 //   oldPrice: only set to a price the product really sold at before. Never invent one.
 // The descriptions are sample text for testing the card layout. Write the real ones from the actual product.
 // Images live in public/images/products/ and are used by path, e.g. "/images/products/p01.svg".
-const img = (n: number) =>
-  `/images/products/p${String(n).padStart(2, "0")}.svg`;
+const img = (n: number) => productImage(`p${String(n).padStart(2, "0")}`);
 
 const catalog: Product[] = [
   {

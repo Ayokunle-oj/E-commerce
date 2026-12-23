@@ -1,9 +1,9 @@
 import type { Product } from "../../../types/product";
-import ProductCard from "./ProductCard";
+import ProductCard from "../productCard/ProductCard";
 import "./ProductGrid.css";
 
 interface ProductGridProps {
-  products?: Product[];
+  products?: Product[]; // empty by default: the grid only lays out what you give it
   onAddToCart?: (product: Product) => void;
   emptyMessage?: string;
 }

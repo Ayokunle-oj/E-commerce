@@ -1,11 +1,12 @@
 import { memo } from "react";
 // The card, grid and row shells reuse the real components' own classes (already in the app's
 // main bundle), so spacing, borders, radii and the grid breakpoints are exactly the real ones.
-import "../../products/productGrid/ProductCard.css";
+import "../../products/productCard/ProductCard.css";
 import "../../products/productGrid/ProductGrid.css";
 import { Skeleton, SkeletonButton, SkeletonText } from "../Skeleton";
 import SkeletonRegion from "../SkeletonRegion";
 import "./pageSkeletons.css";
+import GridCardSkeleton from "./GridCardSkeleton";
 
 /** One product card: square picture, name, description, rating, quality bar, price and add button. */
 export const ProductCardSkeleton = memo(function ProductCardSkeleton() {
@@ -58,7 +59,7 @@ export function ProductGridSkeleton({
       <ul className="product-grid">
         {Array.from({ length: count }, (_, index) => (
           <li key={index} className="product-grid__item">
-            <ProductCardSkeleton />
+            <GridCardSkeleton />
           </li>
         ))}
       </ul>

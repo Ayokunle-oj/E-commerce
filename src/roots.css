@@ -65,16 +65,16 @@
 [data-season='festive'] { --primary: #B3202A; --primary-tint: #FBE9EA; } */
 
 :root {
-  --surface: hsl(0 0% 100%);
-  --background: hsl(30 20% 97%);
-  --text: hsl(25 24% 16%);
-  --text-muted: hsl(
-    25 10% 40%
-  ); /* 5.4:1 or better on white, page and tinted backgrounds */
+  --surface-raised: #ffffff;
+  --tile: #f3f3f3;
+  --surface: #ffffff;
+  --background: #ffffff;
+  --text: #0a0a0a;
+  --text-muted: #606060; /* 5.4:1 or better on white, page and tinted backgrounds */
   --primary: #1b3028;
   --on-primary: hsl(0 0% 100%);
   --primary-tint: hsl(154 48% 93%);
-  --border: hsl(30 14% 87%);
+  --border: #e6e6e6;
   --error: hsl(0 72% 46%);
   --on-error: hsl(0 0% 100%);
   --success: hsl(
@@ -116,18 +116,20 @@
    The selector is :root[data-theme="dark"] so it always beats the :root blocks above.
    ThemeProvider sets data-theme to "light" or "dark" on the html tag. */
 :root[data-theme="dark"] {
+  --surface-raised: #2e2e2e;
+  --tile: #1c1c1c;
   color-scheme: dark;
-  --surface: hsl(25 12% 12%);
-  --background: hsl(25 14% 8%);
-  --text: hsl(30 20% 94%);
-  --text-muted: hsl(30 8% 66%);
+  --surface: #1a1a1a;
+  --background: #0e0e0e;
+  --text: #f2f2f2;
+  --text-muted: #a3a3a3;
   --primary: hsl(154 50% 46%);
-  --on-primary: hsl(25 20% 8%);
+  --on-primary: #0a0a0a;
   --primary-text: hsl(154 52% 60%);
   --primary-tint: hsl(154 28% 17%);
-  --border: hsl(25 8% 22%);
+  --border: #2e2e2e;
   --error: hsl(0 80% 66%);
-  --on-error: hsl(25 20% 8%);
+  --on-error: #0a0a0a;
   --success: hsl(145 50% 54%);
   --warning: hsl(45 94% 58%);
   --quality-low: hsl(24 92% 62%);

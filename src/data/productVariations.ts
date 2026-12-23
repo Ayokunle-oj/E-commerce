@@ -1,3 +1,4 @@
+import { productImage } from "./productImage";
 // Variation data of each product: WHAT the buyer can choose (variations) and WHICH combinations
 // can really be bought, with their own price, stock and pictures (variants).
 //
@@ -35,7 +36,7 @@ const slug = (text: string) =>
 
 const skuPart = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]+/g, "");
 
-const pic = (name: string) => `/images/products/variants/${name}.svg`;
+const pic = (name: string) => productImage(`variants/${name}`);
 
 interface Offer {
   price: number;
