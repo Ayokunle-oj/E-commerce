@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { preloadImages } from "../../data/preloadImages";
 import { useSearchParams } from "react-router-dom";
 import CategoryTabs from "./CategoryTabs";
 import SuggestedPicks from "../../Components/suggestion/SuggestedPicks";
@@ -12,6 +14,7 @@ const tabs = [
 function Home() {
   const [params, setParams] = useSearchParams();
   const active = params.get("tab") ?? "All";
+  useEffect(() => preloadImages(products.map((p) => p.image)), []);
   const shown =
     active === "All" ? products : products.filter((p) => p.category === active);
   return (

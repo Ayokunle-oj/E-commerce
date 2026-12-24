@@ -3,7 +3,7 @@ import ProductCard from "../productCard/ProductCard";
 import "./ProductGrid.css";
 
 interface ProductGridProps {
-  products?: Product[]; // empty by default: the grid only lays out what you give it
+  products?: Product[];
   onAddToCart?: (product: Product) => void;
   emptyMessage?: string;
 }
@@ -19,9 +19,13 @@ function ProductGrid({
 
   return (
     <ul className="product-grid" role="list">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.id} className="product-grid__item">
-          <ProductCard product={product} onAddToCart={onAddToCart} />
+          <ProductCard
+            product={product}
+            priority={index < 4}
+            onAddToCart={onAddToCart}
+          />
         </li>
       ))}
     </ul>

@@ -1,0 +1,5 @@
+.card-cart { position: absolute; z-index: 2; right: var(--space-2); bottom: var(--space-2); border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); }
+.card-cart--add { display: grid; place-items: center; width: 2.125rem; height: 2.125rem; padding: 0; cursor: pointer; }
+.card-cart--stepper { display: flex; align-items: center; font-size: 0.75rem; font-weight: 700; }
+.card-cart--stepper button { display: grid; place-items: center; width: 1.75rem; height: 2.125rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.card-cart--stepper button:disabled { opacity: 0.4; }
