@@ -1,0 +1,7 @@
+/* Uses only variables from roots.css. Declares none. */
+.product-reviews { display: flex; flex-direction: column; gap: var(--space-4); max-width: 48rem; min-height: 100dvh; margin: 0 auto; padding: 0 var(--space-4) var(--space-4); }
+.product-reviews__top { display: grid; grid-template-columns: 2.75rem 1fr 2.75rem; align-items: center; min-height: 3.5rem; }
+.product-reviews__top h1 { margin: 0; font-size: var(--text-lg); text-align: center; }
+.product-reviews__top button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); cursor: pointer; }
+.product-reviews__item { display: flex; align-items: center; gap: var(--space-3); color: var(--text); text-decoration: none; }
+.product-reviews__item img { width: 4.5rem; height: 6rem; border-radius: var(--radius-sm); object-fit: cover; }

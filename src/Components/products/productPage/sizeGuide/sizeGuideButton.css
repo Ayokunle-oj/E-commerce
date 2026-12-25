@@ -1,0 +1,5 @@
+/* Uses only variables from roots.css. Declares none. */
+.size-guide-open { display: inline-flex; align-items: center; gap: 6px; min-height: 2.25rem; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--background); color: var(--text); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.size-guide-tabs { display: flex; justify-content: space-around; margin-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.size-guide-tabs button { min-height: 2.75rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.size-guide-tabs button[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }

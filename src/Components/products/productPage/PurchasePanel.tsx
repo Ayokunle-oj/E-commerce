@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { Link } from "react-router-dom";
 import type { PurchaseState } from "../../../data/variantUtils";
 import StockStatus from "./StockStatus";
 import QuantityStepper from "./QuantityStepper";
@@ -18,7 +17,7 @@ interface PurchasePanelProps {
 // Stock, quantity and Add to cart, in that order. On phones the Add to cart button lives in the
 // sticky bar at the bottom instead, so there is only ever one on screen.
 function PurchasePanel({ purchase, actions, canBuy, name }: PurchasePanelProps) {
-  const { feedback, inCartMode } = actions;
+  const { inCartMode } = actions;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const canPickQuantity = canBuy && (!actions.ready || actions.purchasable);
 
@@ -57,21 +56,6 @@ function PurchasePanel({ purchase, actions, canBuy, name }: PurchasePanelProps) 
           buttonRef={buttonRef}
         />
       </div>
-
-      <p
-        className={`purchase-panel__feedback${feedback ? ` purchase-panel__feedback--${feedback.kind}` : ""}`}
-        role="status"
-        aria-live="polite"
-      >
-        {feedback && (
-          <>
-            {feedback.text}{" "}
-            <Link className="purchase-panel__link" to="/cart">
-              View cart
-            </Link>
-          </>
-        )}
-      </p>
     </div>
   );
 }

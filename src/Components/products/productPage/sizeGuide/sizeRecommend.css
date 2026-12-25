@@ -1,0 +1,10 @@
+/* Uses only variables from roots.css. Declares none. */
+.size-rec { display: flex; flex-direction: column; gap: var(--space-4); }
+.size-rec p, .size-rec h3 { margin: 0; }
+.size-rec > .unit-switch { align-self: flex-end; }
+.size-rec__head { display: flex; justify-content: space-between; align-items: center; }
+.size-rec output { min-width: 6rem; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); text-align: center; }
+.size-rec input { width: 100%; min-height: 2.75rem; accent-color: var(--primary); }
+.size-rec__foot { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); text-align: center; }
+.size-rec__foot button { width: 100%; min-height: 3rem; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.size-rec__how { margin: 0; padding-left: 1.2rem; font-size: var(--text-sm); line-height: 1.7; }

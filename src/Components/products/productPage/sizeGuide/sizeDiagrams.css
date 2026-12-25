@@ -1,0 +1,6 @@
+/* Uses only variables from roots.css. Declares none. */
+.size-diagram { width: 50%; min-width: 0; height: auto; fill: var(--text); font-size: 13px; font-weight: 700; }
+.size-diagram__line { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-linejoin: round; }
+.size-diagram__mark { fill: none; stroke: var(--primary); stroke-width: 3; }
+.size-diagram__tag { fill: var(--surface); stroke: var(--primary); stroke-width: 2; }
+.size-figure { width: 100%; max-height: 18rem; fill: var(--text); font-size: 13px; font-weight: 700; }

@@ -18,6 +18,7 @@ import ProductPrice from "../products/productPage/ProductPrice";
 import VariationSelector from "../products/productPage/VariationSelector";
 import PurchasePanel from "../products/productPage/PurchasePanel";
 import StickyPurchaseBar from "../products/productPage/StickyPurchaseBar";
+import SizeGuideButton from "../products/productPage/sizeGuide/SizeGuideButton";
 import DeliveryInfo from "../products/productPage/DeliveryInfo";
 import AdditionalInfo from "../products/productPage/AdditionalInfo";
 import SectionNav, { type SectionLink } from "../products/productPage/SectionNav";
@@ -192,6 +193,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
               onClear={selection.clear}
               errorKeys={actions.errorKeys}
               notice={selection.notice}
+              sizeAction={<SizeGuideButton productId={product.id} />}
             />
           )}
 
@@ -229,7 +231,7 @@ function ProductView({ product, initialVariantId }: ProductViewProps) {
         )}
         {extras.delivery && <DeliverySection delivery={extras.delivery} />}
         {extras.returns && <ReturnsSection policy={extras.returns} />}
-        <ReviewsSection product={product} />
+        <ReviewsSection product={product} preview />
         {faqs.length > 0 && <FaqSection faqs={faqs} />}
 
         <RelatedProducts groups={related} />

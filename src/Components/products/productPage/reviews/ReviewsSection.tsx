@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { PenLine } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Product } from "../../../../types/product";
 import type {
   Review,
@@ -22,6 +23,7 @@ import ReviewForm from "./ReviewForm";
 import "./reviews.css";
 
 const PAGE_SIZE = 5;
+const PREVIEW_SIZE = 3;
 
 interface ListResult {
   key: string; // which request this answers (filter + review count), so stale answers are ignored
@@ -45,9 +47,12 @@ const ELIGIBILITY_NOTE: Record<
 
 interface ReviewsSectionProps {
   product: Product;
+  /** On the product page: 3 reviews in a sideways row and a link to the rest. */
+  preview?: boolean;
 }
 
-function ReviewsSection({ product }: ReviewsSectionProps) {
+function ReviewsSection({ product, preview = false }: ReviewsSectionProps) {
+  const pageSize = preview ? PREVIEW_SIZE : PAGE_SIZE;
   const summary = useReviewSummary(product.id);
   const { profile } = useAccount();
   const userId = useAuth().user?.id ?? "guest";
@@ -80,7 +85,7 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
         productId: product.id,
         filter,
         page: 1,
-        pageSize: PAGE_SIZE,
+        pageSize,
         userId,
       })
       .then((page) => {
@@ -110,7 +115,7 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
     return () => {
       cancelled = true;
     };
-  }, [key, product.id, filter, userId]);
+  }, [key, product.id, filter, userId, pageSize]);
 
   // Can this person write a review? Asked again when a review is added.
   useEffect(() => {
@@ -137,7 +142,7 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
         productId: product.id,
         filter,
         page: result.page + 1,
-        pageSize: PAGE_SIZE,
+        pageSize,
         userId,
       });
       setResult((prev) => {
@@ -252,11 +257,9 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
 
       {summary.total > 0 && (
         <>
-          <ReviewFilters
-            summary={summary}
-            value={filter}
-            onChange={setFilter}
-          />
+          {!preview && (
+            <ReviewFilters summary={summary} value={filter} onChange={setFilter} />
+          )}
 
           <div className="reviews__list-wrap" aria-busy={loading}>
             {loading && (
@@ -295,7 +298,10 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
 
             {shown && shown.reviews.length > 0 && (
               <>
-                <ul className="reviews__list">
+                <ul
+                  className={`reviews__list${preview ? " reviews__list--row" : ""}`}
+                  tabIndex={preview ? 0 : undefined}
+                >
                   {shown.reviews.map((review) => (
                     <ReviewCard
                       key={review.id}
@@ -309,20 +315,26 @@ function ReviewsSection({ product }: ReviewsSectionProps) {
                     />
                   ))}
                 </ul>
-                <div className="reviews__more">
-                  <p className="reviews__count" aria-live="polite">
-                    Showing {shown.reviews.length} of {shown.total}
-                  </p>
-                  {shown.hasMore && (
-                    <Button
-                      variant="secondary"
-                      loading={loadingMore}
-                      onClick={loadMore}
-                    >
-                      Load more reviews
-                    </Button>
-                  )}
-                </div>
+                {preview ? (
+                  <Link className="reviews__all" to={`/product/${product.id}/reviews`}>
+                    See all {summary.total} reviews
+                  </Link>
+                ) : (
+                  <div className="reviews__more">
+                    <p className="reviews__count" aria-live="polite">
+                      Showing {shown.reviews.length} of {shown.total}
+                    </p>
+                    {shown.hasMore && (
+                      <Button
+                        variant="secondary"
+                        loading={loadingMore}
+                        onClick={loadMore}
+                      >
+                        Load more reviews
+                      </Button>
+                    )}
+                  </div>
+                )}
               </>
             )}
           </div>

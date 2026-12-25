@@ -1,0 +1,4 @@
+/* Uses only variables from roots.css. Declares none. */
+.unit-switch { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; }
+.unit-switch button { min-width: 3.5rem; min-height: 2.25rem; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.unit-switch button[aria-pressed="true"] { background: var(--text); color: var(--surface); }

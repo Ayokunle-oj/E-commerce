@@ -21,9 +21,8 @@
   font-size: var(--text-sm);
   font-weight: 700;
 }
-/* Phones use the sticky bar for Add to cart (and its message), so none of these show there */
-.purchase-panel__actions,
-.purchase-panel__feedback {
+/* Phones use the sticky bar for Add to cart, so this one does not show there */
+.purchase-panel__actions {
   display: none;
 }
 @media (min-width: 768px) {
@@ -31,23 +30,6 @@
     display: flex;
     gap: var(--space-3);
   }
-  .purchase-panel__feedback:not(:empty) {
-    display: block;
-  }
-}
-
-.purchase-panel__feedback {
-  margin: 0;
-  color: var(--success);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.purchase-panel__feedback--info {
-  color: var(--text-muted);
-}
-.purchase-panel__link {
-  color: var(--primary-text, var(--primary));
-  font-weight: 700;
 }
 
 /* The Add to cart button is shared with the sticky bar, so its look lives here */

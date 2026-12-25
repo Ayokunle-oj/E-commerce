@@ -500,3 +500,10 @@
     flex-wrap: wrap;
   }
 }
+
+/* Product page: the reviews sit side by side and scroll sideways */
+.reviews__list.reviews__list--row { display: flex; flex-direction: row; gap: var(--space-3); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-2); }
+.reviews__list--row > .review-card { flex: 0 0 min(85%, 20rem); min-width: 0; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-4); scroll-snap-align: start; }
+.reviews__list--row .review-card__body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.reviews__list--row .review-card__foot { margin-top: auto; }
+.reviews__all { display: flex; align-items: center; justify-content: center; min-height: 3rem; margin-top: var(--space-4); border: 1.5px solid var(--text); border-radius: var(--radius-pill); color: var(--text); font-weight: 700; text-decoration: none; }

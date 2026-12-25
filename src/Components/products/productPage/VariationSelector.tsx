@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type {
   ProductVariant,
   VariantSelection,
@@ -26,6 +26,8 @@ interface VariationSelectorProps {
   errorKeys: string[];
   /** A polite sentence about what the last click changed, e.g. a choice that was reset. */
   notice: string;
+  /** Shown beside the Size title, e.g. the size guide button. */
+  sizeAction?: ReactNode;
 }
 
 function availabilityText(a: OptionAvailability): string {
@@ -49,6 +51,7 @@ function VariationSelector({
   onClear,
   errorKeys,
   notice,
+  sizeAction,
 }: VariationSelectorProps) {
   const uid = useId();
 
@@ -103,6 +106,7 @@ function VariationSelector({
                 `Select ${definition.label}`
               )}
             </p>
+            {definition.key === "size" && sizeAction}
 
             {definition.display === "dropdown" ? (
               <div className="variation-select">
@@ -117,7 +121,9 @@ function VariationSelector({
                       : onClear(definition.key)
                   }
                 >
-                  <option value="">Select {definition.label.toLowerCase()}</option>
+                  <option value="">
+                    Select {definition.label.toLowerCase()}
+                  </option>
                   {views.map(({ option, availability }) => (
                     <option
                       key={option.value}
@@ -160,14 +166,20 @@ function VariationSelector({
                         <span className="variation-option__face">
                           <span
                             className="variation-option__colour"
-                            style={{ background: option.swatch ?? "transparent" }}
+                            style={{
+                              background: option.swatch ?? "transparent",
+                            }}
                           />
                         </span>
                       ) : (
                         <span className="variation-option__face">
-                          <span className="variation-option__label">{label}</span>
+                          <span className="variation-option__label">
+                            {label}
+                          </span>
                           {definition.display === "cards" && option.hint && (
-                            <span className="variation-option__hint">{option.hint}</span>
+                            <span className="variation-option__hint">
+                              {option.hint}
+                            </span>
                           )}
                           {definition.display === "cards" &&
                             pricesDiffer &&
@@ -176,9 +188,12 @@ function VariationSelector({
                                 {formatNaira(fromPrice)}
                               </span>
                             )}
-                          {definition.display === "cards" && availability === "sold-out" && (
-                            <span className="variation-option__tag">Out of stock</span>
-                          )}
+                          {definition.display === "cards" &&
+                            availability === "sold-out" && (
+                              <span className="variation-option__tag">
+                                Out of stock
+                              </span>
+                            )}
                         </span>
                       )}
                     </label>
@@ -196,7 +211,11 @@ function VariationSelector({
         );
       })}
 
-      <p className="variation-selector__notice" role="status" aria-live="polite">
+      <p
+        className="variation-selector__notice"
+        role="status"
+        aria-live="polite"
+      >
         {notice}
       </p>
     </div>

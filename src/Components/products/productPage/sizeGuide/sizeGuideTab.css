@@ -1,0 +1,21 @@
+/* Uses only variables from roots.css. Declares none. */
+.size-tab { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.size-tab p { margin: 0; }
+.size-tab__line { display: flex; justify-content: space-between; align-items: center; }
+.size-tab__title { font-weight: 700; }
+.size-tab__stretch { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--border); color: var(--text-muted); font-size: var(--text-sm); }
+.size-tab__on { color: var(--text); font-weight: 700; }
+.size-tab__on::before { content: "▼ "; font-size: 0.6rem; }
+.size-tab__system select { margin-left: 8px; min-height: 2.25rem; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; }
+.size-tab__chips { display: flex; gap: 8px; overflow-x: auto; flex: none; }
+.size-tab__chips button { flex: 1 0 auto; min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.size-tab__chips button[aria-pressed="true"] { border: 2px solid var(--text); font-weight: 700; }
+.size-tab__figures { display: flex; align-items: center; }
+.size-tab__note { color: var(--text-muted); font-size: var(--text-sm); }
+.size-tab__switch { display: flex; justify-content: space-around; }
+.size-tab__switch button { min-height: 2.75rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+.size-tab__switch button[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); font-weight: 700; }
+.size-tab__scroll { overflow-x: auto; flex: none; }
+.size-tab table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); white-space: nowrap; text-align: center; }
+.size-tab th, .size-tab td { padding: 12px 10px; border: 1px solid var(--border); }
+.size-tab__row-on { background: var(--primary-tint); }

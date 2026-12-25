@@ -52,6 +52,10 @@ const ProductPage = lazyWithRetry(
   () => import("./Components/products/productPage/ProductPage"),
 );
 
+const ProductReviews = lazyWithRetry(
+  () => import("./Pages/reviews/ProductReviews"),
+);
+
 // The account area loads only when someone opens /account
 const AccountRoutes = lazyWithRetry(
   () => import("./Pages/profile/AccountRoutes"),
@@ -165,6 +169,14 @@ function App() {
                 element={
                   <RouteBoundary skeleton={<ProductPageSkeleton />}>
                     <ProductPage />
+                  </RouteBoundary>
+                }
+              />
+              <Route
+                path="/product/:id/reviews"
+                element={
+                  <RouteBoundary skeleton={<ProductPageSkeleton />}>
+                    <ProductReviews />
                   </RouteBoundary>
                 }
               />

@@ -1,5 +1,4 @@
-import { useRef } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef } from "react";
 import type { PurchaseState } from "../../../data/variantUtils";
 import { formatNaira } from "../../../Pages/cart/cartUtils";
 import PurchaseButtons from "./PurchaseButtons";
@@ -17,24 +16,30 @@ interface StickyPurchaseBarProps {
 // Phones only: the price and the Add to cart button, always within reach
 function StickyPurchaseBar({ purchase, actions, canBuy, name }: StickyPurchaseBarProps) {
   const isRange = purchase.priceMax > purchase.price;
-  const { feedback, inCartMode } = actions;
+  const { inCartMode } = actions;
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // The bar is fixed to the screen, so leave room under the footer for it.
+  // On tablet and desktop the bar is hidden, its height is 0 and no room is added.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const makeRoom = () => {
+      document.body.style.paddingBottom = `${bar.offsetHeight}px`;
+    };
+    makeRoom();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(makeRoom);
+    observer?.observe(bar);
+    return () => {
+      observer?.disconnect();
+      document.body.style.paddingBottom = "";
+    };
+  }, []);
+
   return (
-    <div className="sticky-purchase">
-      <p
-        className={`sticky-purchase__feedback${feedback ? "" : " sticky-purchase__feedback--empty"}`}
-        role="status"
-        aria-live="polite"
-      >
-        {feedback && (
-          <>
-            {feedback.text}{" "}
-            <Link className="sticky-purchase__link" to="/cart">
-              View cart
-            </Link>
-          </>
-        )}
-      </p>
+    <div className="sticky-purchase" ref={barRef}>
       {inCartMode ? (
         <InCartControl
           quantity={actions.inCart}
