@@ -127,13 +127,14 @@
   text-decoration: none;
 }
 
-/* Phones: the checkout button stays pinned above the bottom nav while the list is on screen.
-   It sits at the end of the page (not fixed), so it never covers the footer. */
+/* Phones: the checkout button is fixed to the bottom of the screen, like Add to cart on the
+   product page. It sits just above the bottom nav. */
 .cart-page__bar {
-  position: sticky;
+  position: fixed;
+  right: 0;
   bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  left: 0;
   z-index: var(--z-sticky);
-  margin: var(--space-4) calc(var(--space-4) * -1) 0;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -148,21 +149,6 @@
   font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
-}
-
-@media (max-width: 767px) {
-  /* With only a few items, push the bar down to the bottom of the screen */
-  .cart-page {
-    min-height: calc(
-      100vh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
-    ); /* fallback for older browsers */
-    min-height: calc(
-      100dvh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
-    );
-  }
-  .cart-page__bar {
-    margin-top: auto;
-  }
 }
 
 /* Tablet and up */

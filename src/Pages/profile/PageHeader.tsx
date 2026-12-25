@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from "react";
+import { useGoBack } from "../../hooks/useGoBack";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -12,7 +13,13 @@ interface PageHeaderProps {
 }
 
 /** The single h1 of every account page. Also sets the browser tab title. */
-function PageHeader({ title, description, backTo = "/account", actions }: PageHeaderProps) {
+function PageHeader({
+  title,
+  description,
+  backTo = "/account",
+  actions,
+}: PageHeaderProps) {
+  const goBack = useGoBack(backTo || "/account");
   useEffect(() => {
     const previous = document.title;
     document.title = `${title} · Account · Quikit`;
@@ -24,7 +31,12 @@ function PageHeader({ title, description, backTo = "/account", actions }: PageHe
   return (
     <header className="page-header">
       {backTo !== false && (
-        <Link className="page-header__back" to={backTo} aria-label="Back to account">
+        <Link
+          className="page-header__back"
+          to={backTo}
+          aria-label="Go back"
+          onClick={goBack}
+        >
           <ArrowLeft size={20} aria-hidden="true" />
         </Link>
       )}
@@ -33,7 +45,9 @@ function PageHeader({ title, description, backTo = "/account", actions }: PageHe
         <h1 className="page-header__title" tabIndex={-1}>
           {title}
         </h1>
-        {description && <p className="page-header__description">{description}</p>}
+        {description && (
+          <p className="page-header__description">{description}</p>
+        )}
       </div>
       {actions && <div className="page-header__actions">{actions}</div>}
     </header>

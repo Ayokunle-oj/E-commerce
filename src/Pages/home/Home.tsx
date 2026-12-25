@@ -3,6 +3,7 @@ import { preloadImages } from "../../data/preloadImages";
 import { useSearchParams } from "react-router-dom";
 import CategoryTabs from "./CategoryTabs";
 import SuggestedPicks from "../../Components/suggestion/SuggestedPicks";
+import QuikitEdit from "./QuikitEdit";
 import AdBoard from "../../Components/Adborad/AdBoard";
 import ProductGrid from "../../Components/products/productGrid/ProductGrid";
 import { products } from "../../Components/products/products";
@@ -21,6 +22,7 @@ function Home() {
     <>
       <AdBoard />
       <SuggestedPicks />
+      <QuikitEdit />
       <CategoryTabs
         tabs={tabs}
         active={active}

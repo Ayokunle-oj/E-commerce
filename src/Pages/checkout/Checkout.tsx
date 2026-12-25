@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, MapPinOff, ReceiptText } from "lucide-react";
+import { useGoBack } from "../../hooks/useGoBack";
 import { useCart } from "../../context/useCart";
 import { useAuth } from "../../auth/authContext";
 import { useAccount } from "../profile/AccountContext";
@@ -15,7 +16,10 @@ import UssdBankPick from "../../Components/checkout/UssdBankPick";
 import UssdPanel from "../../Components/checkout/UssdPanel";
 import StatusSheet from "../../Components/checkout/StatusSheet";
 import DemoOutcomePicker from "../../Components/checkout/DemoOutcomePicker";
-import { useCheckoutQuote, toQuoteLines } from "../../Components/checkout/useCheckoutQuote";
+import {
+  useCheckoutQuote,
+  toQuoteLines,
+} from "../../Components/checkout/useCheckoutQuote";
 import { useCheckoutPayment } from "../../Components/checkout/useCheckoutPayment";
 import {
   fixSelection,
@@ -39,15 +43,19 @@ const AUTO_CONTINUE_MS = 2200; // how long the green tick stays before the order
  */
 function Checkout() {
   const navigate = useNavigate();
+  const goBack = useGoBack("/cart");
   const { user } = useAuth();
   const { profile, addresses } = useAccount();
   const { items, clearCart } = useCart();
   const userId = user?.id ?? "";
 
-  const [promoCode, setPromoCodeState] = useState<string | null>(readCheckoutPromo);
+  const [promoCode, setPromoCodeState] = useState<string | null>(
+    readCheckoutPromo,
+  );
   const [notice, setNotice] = useState("");
   const [consent, setConsent] = useState(false);
-  const [rawSelection, setRawSelection] = useState<MethodSelection>(readLastMethod);
+  const [rawSelection, setRawSelection] =
+    useState<MethodSelection>(readLastMethod);
   const [cards, setCards] = useState<SavedCard[] | null>(null);
   const [paidOrderId, setPaidOrderId] = useState<string | null>(null);
   const [addressChoice, setAddressChoice] = useState<string | null>(null);
@@ -81,7 +89,8 @@ function Checkout() {
     };
   }, []);
 
-  const selection = cards === null ? rawSelection : fixSelection(rawSelection, cards);
+  const selection =
+    cards === null ? rawSelection : fixSelection(rawSelection, cards);
 
   // The delivery address: the shopper's choice, otherwise their default, otherwise the first one
   const addressId =
@@ -99,7 +108,13 @@ function Checkout() {
   );
 
   // After payment the cart is empty on purpose, so the page stops asking for a price
-  const { state: quoteState, reload } = useCheckoutQuote(items, promoCode, userId, paidOrderId === null, rejectPromo);
+  const { state: quoteState, reload } = useCheckoutQuote(
+    items,
+    promoCode,
+    userId,
+    paidOrderId === null,
+    rejectPromo,
+  );
   const quote = quoteState.status === "ready" ? quoteState.quote : null;
   const refreshing = quoteState.status === "ready" && quoteState.refreshing;
 
@@ -121,9 +136,13 @@ function Checkout() {
     onPriceChanged: reload,
   });
 
-  const orderId = flow.overlay?.kind === "success" ? flow.overlay.orderId : null;
+  const orderId =
+    flow.overlay?.kind === "success" ? flow.overlay.orderId : null;
   const viewOrder = useCallback(() => {
-    if (orderId) navigate(`/order-status/${encodeURIComponent(orderId)}`, { replace: true });
+    if (orderId)
+      navigate(`/order-status/${encodeURIComponent(orderId)}`, {
+        replace: true,
+      });
   }, [navigate, orderId]);
 
   useEffect(() => {
@@ -146,7 +165,8 @@ function Checkout() {
   );
 
   // An empty cart has nothing to pay for (but not after a payment, when it is empty on purpose)
-  if (items.length === 0 && paidOrderId === null) return <Navigate to="/cart" replace />;
+  if (items.length === 0 && paidOrderId === null)
+    return <Navigate to="/cart" replace />;
 
   const blockedReason = !quote
     ? "Loading your invoice…"
@@ -171,7 +191,11 @@ function Checkout() {
           />
         )}
         {flow.phase.name === "ussd-bank" && (
-          <UssdBankPick onChoose={flow.chooseBank} onChangeMethod={flow.changeMethod} working={flow.starting} />
+          <UssdBankPick
+            onChoose={flow.chooseBank}
+            onChangeMethod={flow.changeMethod}
+            working={flow.starting}
+          />
         )}
         {flow.phase.name === "ussd" && (
           <UssdPanel
@@ -185,11 +209,20 @@ function Checkout() {
         {flow.phase.name === "invoice" && (
           <div className="checkout-page__invoice">
             <header className="checkout-page__header">
-              <Link className="checkout-page__back" to="/cart" aria-label="Back to cart">
+              <Link
+                className="checkout-page__back"
+                to="/cart"
+                aria-label="Back to cart"
+                onClick={goBack}
+              >
                 <ArrowLeft size={20} aria-hidden="true" />
               </Link>
               <h1 className="checkout-page__title">Invoice</h1>
-              {quote && <span className="checkout-page__chip">{quote.invoiceNumber}</span>}
+              {quote && (
+                <span className="checkout-page__chip">
+                  {quote.invoiceNumber}
+                </span>
+              )}
             </header>
 
             {notice && (
@@ -199,7 +232,10 @@ function Checkout() {
             )}
 
             {quoteState.status === "loading" && (
-              <SkeletonRegion label="your invoice" className="checkout-page__skeleton">
+              <SkeletonRegion
+                label="your invoice"
+                className="checkout-page__skeleton"
+              >
                 <Skeleton height={360} radius="md" />
               </SkeletonRegion>
             )}
@@ -211,7 +247,11 @@ function Checkout() {
                 actions={
                   <>
                     <Button onClick={reload}>Try again</Button>
-                    <Link className="checkout-page__link" to="/cart">
+                    <Link
+                      className="checkout-page__link"
+                      to="/cart"
+                      onClick={goBack}
+                    >
                       Back to cart
                     </Link>
                   </>
@@ -230,18 +270,27 @@ function Checkout() {
                   refreshing={refreshing}
                 />
 
-                <section className="checkout-page__address" aria-label="Delivery address">
+                <section
+                  className="checkout-page__address"
+                  aria-label="Delivery address"
+                >
                   {addresses.length === 0 ? (
                     <div className="checkout-page__no-address">
                       <MapPinOff size={20} aria-hidden="true" />
                       <p>You need a delivery address before you can pay.</p>
-                      <Link className="checkout-page__link" to="/account/addresses">
+                      <Link
+                        className="checkout-page__link"
+                        to="/account/addresses"
+                      >
                         Add an address
                       </Link>
                     </div>
                   ) : (
                     <>
-                      <label className="checkout-page__address-label" htmlFor="checkout-address">
+                      <label
+                        className="checkout-page__address-label"
+                        htmlFor="checkout-address"
+                      >
                         Deliver to
                       </label>
                       <select
@@ -252,11 +301,17 @@ function Checkout() {
                       >
                         {addresses.map((a) => (
                           <option key={a.id} value={a.id}>
-                            {cleanLabel(`${a.label} · ${a.street}, ${a.city}`, 100)}
+                            {cleanLabel(
+                              `${a.label} · ${a.street}, ${a.city}`,
+                              100,
+                            )}
                           </option>
                         ))}
                       </select>
-                      <Link className="checkout-page__link" to="/account/addresses">
+                      <Link
+                        className="checkout-page__link"
+                        to="/account/addresses"
+                      >
                         Add or edit addresses
                       </Link>
                     </>

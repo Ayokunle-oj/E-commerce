@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "../../context/useCart";
@@ -34,6 +34,27 @@ function Cart() {
     [items, promoCode],
   );
   const isEmpty = items.length === 0;
+
+  // Phones: the checkout bar is fixed to the screen, so leave room under the footer for it.
+  // From 768px up the bar is hidden, its height is 0 and the usual spacing stays.
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const makeRoom = () => {
+      document.body.style.paddingBottom = bar.offsetHeight
+        ? `calc(${bar.offsetHeight}px + var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))`
+        : "";
+    };
+    makeRoom();
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(makeRoom);
+    observer?.observe(bar);
+    return () => {
+      observer?.disconnect();
+      document.body.style.paddingBottom = "";
+    };
+  }, [isEmpty]);
 
   const finishHint = useCallback(() => {
     markHintDone();
@@ -131,7 +152,7 @@ function Cart() {
       )}
 
       {!isEmpty && (
-        <div className="cart-page__bar">
+        <div className="cart-page__bar" ref={barRef}>
           <button
             type="button"
             className="cart-page__checkout"
