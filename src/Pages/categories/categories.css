@@ -16,7 +16,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "title title"
-    "search filter"
+    "search search"
     "chips chips";
   gap: var(--space-3) var(--space-2);
   padding: var(--space-4) var(--space-4) 0;
@@ -66,7 +66,7 @@
 @media (min-width: 768px) {
   .categories_top {
     grid-template-areas:
-      "title filter"
+      "title title"
       "chips chips";
     align-items: center;
     padding: var(--space-5) var(--space-5) 0;
@@ -81,3 +81,17 @@
     margin: 0 var(--space-5);
   }
 }
+
+/* Discovery overview */
+.categories_discover { display: flex; flex-direction: column; gap: clamp(40px, 6vw, 80px); }
+.categories_discover > * { min-width: 0; }
+.disc-section { padding: 0 var(--space-4); }
+.disc-title { margin: 0 0 var(--space-4); font: 800 clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem)/1.1 var(--font-heading); letter-spacing: -0.02em; color: var(--text); }
+.categories_discover a:focus-visible, .categories_discover :is(button, summary, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .categories_discover > header { animation: disc-in 450ms var(--ease-out) both; }
+  @supports (animation-timeline: view()) {
+    .dept__tile, .edits > li { animation: disc-in linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+}
+@keyframes disc-in { from { opacity: 0; translate: 0 16px; } }

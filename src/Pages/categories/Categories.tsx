@@ -1,8 +1,7 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { SearchBar } from "../../Components/search/SearchBar";
-import FilterButton from "../categories/sub_categories/FilterButton";
 import CategoryChips from "../categories/sub_categories/CategoryChips";
 import ProductSection from "../categories/sub_categories/ProductSection";
 import AdBoard from "../../Components/Adborad/AdBoard";
@@ -10,6 +9,13 @@ import { categoryAds } from "../../types/ads";
 import { products } from "../../Components/products/products";
 import type { Product } from "../../types/product";
 import { useCart } from "../../context/useCart";
+import { categories as categoryList, EDITS, inCategories } from "./discovery/catalog";
+import DiscoveryHero from "./discovery/DiscoveryHero";
+import DepartmentShowcase from "./discovery/DepartmentShowcase";
+import InterestCollections from "./discovery/InterestCollections";
+import TrendingDiscoveries from "./discovery/TrendingDiscoveries";
+import BrandDirectory from "./discovery/BrandDirectory";
+import AllCategories from "./discovery/AllCategories";
 import "./categories.css";
 
 interface CuratedList {
@@ -24,15 +30,6 @@ function Categories() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { addToCart } = useCart();
-
-  // Only categories that really have products, so a chip never leads to an empty page
-  const categoryList = useMemo(
-    () =>
-      Array.from(
-        new Set(products.flatMap((p) => (p.category ? [p.category] : []))),
-      ).sort(),
-    [],
-  );
 
   // Ready-made lists. Each one is just a filtered list handed to a ProductSection.
   const lists = useMemo<CuratedList[]>(
@@ -76,100 +73,70 @@ function Categories() {
   );
 
   // What the page shows lives in the address: ?cat=Bags or ?list=verified.
-  // The back button, refresh and shared links all keep working.
-  const requestedCat = params.get("cat");
-  const activeCategory =
-    requestedCat && categoryList.includes(requestedCat) ? requestedCat : null;
-  const activeList = activeCategory
-    ? null
-    : (lists.find((l) => l.key === params.get("list")) ?? null);
+  const activeCategory = params.get("cat");
+  const listKey = activeCategory ? null : params.get("list");
+  const edit = EDITS.find((e) => e.key === listKey);
+  const activeList = edit
+    ? { tone: "plain" as const, title: edit.title, subtitle: edit.text, products: inCategories(edit.categories) }
+    : (lists.find((l) => l.key === listKey) ?? null);
+  const inCategory = activeCategory ? inCategories([activeCategory]) : [];
 
-  const inCategory = useMemo(
-    () =>
-      activeCategory
-        ? products.filter((p) => p.category === activeCategory)
-        : [],
-    [activeCategory],
-  );
-
-  function selectCategory(category: string | null) {
-    setParams(category ? { cat: category } : {});
-  }
+  // Changing only the query string does not scroll, so go to the top of a new view.
+  useEffect(() => {
+    if (activeCategory || listKey) window.scrollTo(0, 0);
+  }, [activeCategory, listKey]);
 
   const count = (n: number) => `${n} ${n === 1 ? "product" : "products"}`;
+  const back = (
+    <Link className="categories_back" to="/categories">
+      <ArrowLeft size={16} aria-hidden="true" />
+      All categories
+    </Link>
+  );
+
+  if (!activeCategory && !activeList) {
+    return (
+      <div className="categories_container categories_discover">
+        <DiscoveryHero />
+        <DepartmentShowcase />
+        <InterestCollections />
+        <TrendingDiscoveries lists={lists} onAddToCart={addToCart} />
+        <AdBoard ads={categoryAds} label="Offers on Categories" />
+        <BrandDirectory />
+        <AllCategories />
+      </div>
+    );
+  }
 
   return (
     <div className="categories_container">
       <header className="categories_top">
-        <h1 className="categories_title">Categories</h1>
-
+        <h1 className="categories_title">{activeCategory ?? "Collections"}</h1>
         <div className="categories_search">
           <SearchBar
             placeholder="Search products"
-            onSearch={(term) =>
-              navigate(`/search?q=${encodeURIComponent(term)}`)
-            }
+            onSearch={(term) => navigate(`/search?q=${encodeURIComponent(term)}`)}
           />
         </div>
-
-        <div className="categories_filter">
-          <FilterButton
-            onClick={() => {
-              // TODO: open the filter sheet (the next building block)
-            }}
-          />
-        </div>
-
         <div className="categories_chips">
           <CategoryChips
             categories={categoryList}
             selected={activeCategory}
-            onSelect={selectCategory}
+            onSelect={(c) => setParams(c ? { cat: c } : {})}
           />
         </div>
       </header>
 
       <div className="categories_sections">
-        {activeCategory ? (
-          <ProductSection
-            tone="green"
-            title={activeCategory}
-            subtitle={count(inCategory.length)}
-            products={inCategory}
-            onAddToCart={addToCart}
-          />
-        ) : activeList ? (
-          <>
-            <Link className="categories_back" to="/categories">
-              <ArrowLeft size={16} aria-hidden="true" />
-              All categories
-            </Link>
-            <ProductSection
-              tone={activeList.tone}
-              title={activeList.title}
-              subtitle={`${activeList.subtitle} · ${count(activeList.products.length)}`}
-              products={activeList.products}
-              onAddToCart={addToCart}
-            />
-          </>
-        ) : (
-          <>
-            <AdBoard ads={categoryAds} label="Offers on Categories" />
-            {lists.map((list) => (
-              <ProductSection
-                key={list.key}
-                tone={list.tone}
-                title={list.title}
-                subtitle={list.subtitle}
-                products={list.products}
-                layout="row"
-                limit={8}
-                seeAllTo={`/categories?list=${list.key}`}
-                onAddToCart={addToCart}
-              />
-            ))}
-          </>
-        )}
+        {back}
+        <ProductSection
+          tone={activeList?.tone ?? "plain"}
+          title={activeList?.title ?? activeCategory ?? ""}
+          subtitle={activeList ? `${activeList.subtitle} · ${count(activeList.products.length)}` : count(inCategory.length)}
+          products={activeList?.products ?? inCategory}
+          onAddToCart={addToCart}
+          emptyMessage="No products here yet. Go back to all categories to keep browsing."
+        />
       </div>
     </div>
   );

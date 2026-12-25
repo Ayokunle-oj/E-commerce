@@ -1,0 +1,9 @@
+.edits { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.edits__link { display: grid; gap: 4px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border); padding-bottom: var(--space-4); }
+.edits__shots { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3px; aspect-ratio: 16 / 10; margin-bottom: var(--space-2); }
+.edits__shots > :first-child { grid-row: span 2; }
+.edits__shots > :only-child { grid-column: 1 / -1; }
+.edits__shots > :nth-child(2):last-child { grid-row: span 2; }
+.edits__title { font: 700 var(--text-xl)/1.15 var(--font-heading); }
+.edits__text { color: var(--text-muted); font-size: var(--text-sm); }
+@media (min-width: 600px) { .edits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,5 @@
+.brands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); column-gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.brands a { display: grid; align-content: center; min-height: 76px; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color var(--duration-fast); }
+.brands a:hover { border-color: var(--primary); }
+.brands__name { font: 700 var(--text-lg) var(--font-heading); overflow-wrap: anywhere; }
+.brands__kinds { font-size: var(--text-sm); color: var(--text-muted); }
