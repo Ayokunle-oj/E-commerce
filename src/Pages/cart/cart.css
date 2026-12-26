@@ -151,6 +151,32 @@
   cursor: pointer;
 }
 
+/* Phones: the order summary ends right where the checkout bar begins.
+   73px is the bar: 48px button, 12px padding above and below, 1px border. */
+@media (max-width: 767px) {
+  main:has(.cart-page__bar) {
+    min-height: 0;
+  }
+  .cart-page:has(.cart-page__bar) {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(
+      100dvh - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px) -
+        73px
+    );
+    padding-bottom: 0;
+  }
+  .cart-page:has(.cart-page__bar) .cart-page__layout {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  .cart-page__aside {
+    margin-top: auto;
+  }
+}
+
 /* Tablet and up */
 @media (min-width: 768px) {
   .cart-page {

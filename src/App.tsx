@@ -260,7 +260,7 @@ function App() {
         </AccountProvider>
       </main>
 
-      {!isAuthPage && !isCheckout && !isChat && (
+      {!isAuthPage && !isCheckout && !isChat && pathname !== "/cart" && (
         <div className="app_footer">
           <Footer />
         </div>

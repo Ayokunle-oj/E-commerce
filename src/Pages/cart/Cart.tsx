@@ -22,7 +22,9 @@ function Cart() {
     useCart();
 
   // The coupon is kept for this tab, so it is still there when the shopper comes back from checkout
-  const [promoCode, setPromoCodeState] = useState<string | null>(readCheckoutPromo);
+  const [promoCode, setPromoCodeState] = useState<string | null>(
+    readCheckoutPromo,
+  );
   const setPromoCode = useCallback((code: string | null) => {
     setPromoCodeState(code);
     saveCheckoutPromo(code);
@@ -35,7 +37,7 @@ function Cart() {
   );
   const isEmpty = items.length === 0;
 
-  // Phones: the checkout bar is fixed to the screen, so leave room under the footer for it.
+  // Phones: the checkout bar is fixed to the screen, so leave the same room under the page.
   // From 768px up the bar is hidden, its height is 0 and the usual spacing stays.
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -43,12 +45,14 @@ function Cart() {
     if (!bar) return;
     const makeRoom = () => {
       document.body.style.paddingBottom = bar.offsetHeight
-        ? `calc(${bar.offsetHeight}px + var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px))`
+        ? `${bar.offsetHeight}px`
         : "";
     };
     makeRoom();
     const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(makeRoom);
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(makeRoom);
     observer?.observe(bar);
     return () => {
       observer?.disconnect();
